@@ -466,15 +466,121 @@ export async function build(host){
  lampSpot.position.set(lx,1.157,lz+.085);lampSpot.target.position.set(1.13,.84,-.23);S.add(lampSpot,lampSpot.target)
  rod(bronze,lx+.119,1.094,lz+.1,.0014,.152)
  oval(bronze,lx+.119,1.016,lz+.1,.006,.013,.006)
- // ---- leather club chair
- const cx=1.86,cz=1.34
- for(const a of [-1,1]){
-  for(const b of [-1,1])rod(ebony,cx+a*.39,.15,cz+b*.34,.055,.25)
-  oval(leather,cx+a*.462,.56,cz,.135,.215,.52)
+ // Reading chair. Local front faces -Z. Measurements in metres.
+ {
+  const chair=new T.Group()
+  chair.position.set(1.73,0,1.16);chair.rotation.y=.64;S.add(chair)
+  const {sin,cos,PI,abs,pow,sqrt,exp}=Math, tau=2*PI
+  const power=(x,k)=>Math.sign(x)*pow(abs(x),k)
+  const V=(...a)=>new T.Vector3(...a)
+  const noise=new Uint8Array(256*256*4)
+  let seed=274
+  for(let i=0;i<noise.length;i+=4){
+   seed=(Math.imul(1664525,seed)+1013904223)>>>0
+   noise[i]=noise[i+1]=noise[i+2]=168+(seed>>>26);noise[i+3]=255
+  }
+  const grain=new T.DataTexture(noise,256,256)
+  grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.magFilter=T.LinearFilter
+  grain.generateMipmaps=true;grain.minFilter=T.LinearMipmapLinearFilter;grain.needsUpdate=true
+  const hide=std(0x54271a,{map:grain,bumpMap:grain,bumpScale:.00065,roughness:.51,envMapIntensity:.75,vertexColors:true,side:T.DoubleSide})
+  const welt=std(0x331309,{roughness:.43}),oak=std(0x33190d,{roughness:.33})
+  const metal=std(0xa07840,{metalness:.83,roughness:.4})
+  const studs=[],buttons=[]
+  function put(geo,mat){
+   const o=new T.Mesh(geo,mat);o.receiveShadow=o.castShadow=true;chair.add(o);return o
+  }
+  // Sweep through the cushion cross sections, carrying colour into seams.
+  function skin(nx,ny,point){
+   const pos=[],rgb=[],uv=[],ix=[]
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+    const u=i/nx,v=j/ny,[x,y,z,k=1]=point(u,v),a=j*(nx+1)+i
+    pos.push(x,y,z);rgb.push(k,k,k);uv.push(5*u,3*v)
+    if(j&&i)ix.push(a-nx-2,a-nx-1,a,a-nx-2,a,a-1)
+   }
+   const g=new T.BufferGeometry()
+   for(const [name,values,n] of [['position',pos,3],['color',rgb,3],['uv',uv,2]])g.setAttribute(name,new T.Float32BufferAttribute(values,n))
+   g.setIndex(ix);g.computeVertexNormals();put(g,hide)
+  }
+  function piping(path,r=.004,mat=welt,closed=false){
+   const c=new T.CatmullRomCurve3(path,closed)
+   put(new T.TubeGeometry(c,path.length*2,r,7,closed),mat)
+  }
+  const path=(count,fn)=>Array.from({length:count},(_,i)=>fn(i/(count-1)))
+  // Diamond pleats meet at recessed buttons in one continuous upholstered shell.
+  function back(u,v,outside=false){
+   const a=abs(u),edge=Math.min(1,(1-a)*10,v*16,(1-v)*16)
+   const rim=1-sqrt(1-(1-edge)**2)
+   const x=u*(.335+.081*v+.035*sin(v*PI))
+   const y=.38+v*(.95-.065*u*u)
+   const z=.273+.118*v-.153*u*u*(.53+.47*v)
+   if(outside)return [x,y,z+.085-.06*rim,.9-.18*a]
+   const f=2.5*u+3.5*v,g=2.5*u-3.5*v
+   const p=sin(PI*f),q=sin(PI*g),s=p*p+q*q
+   const fold=exp(-p*p*18)+exp(-q*q*18)
+   const tuck=exp(-s*2.7),loft=pow(abs(p*q),.52)
+   const weight=Math.min(1,edge*1.6)
+   return [x,y,z-.063+.068*rim+weight*(.029*tuck+.006*fold-.025*loft),
+     (.84+.18*loft-.38*tuck-.128*fold)*(.66+.34*edge)]
+  }
+  for(const outer of [false,true])skin(outer?32:low?88:144,outer?30:low?88:144,(u,v)=>back(2*u-1,v,outer))
+  for(let j=1;j<7;j++)for(let i=-4;i<=4;i++){
+   if((i+j)%2)continue
+   const [x,y,z]=back(i/5,j/7)
+   buttons.push(V(x,y,z-.012))
+  }
+  for(const a of [-1,1]){
+   const seam=v=>{let [x,y,z]=back(a,v);return V(x,y,z+.010)}
+   piping(path(45,seam),.012)
+   piping(path(45,v=>{const [x,y,z]=back(a*.964,v);return V(x,y,z-.003)}),.005)
+   for(const p of path(23,i=>seam(.39+i*.58)))studs.push(p.add(V(a*.009,0,-.004)))
+  }
+  for(const v of [0,1])piping(path(51,i=>{const [x,y,z]=back(i*2-1,v);return V(x,y,z+.010)}),.012)
+  // Soft boxed seat, lower upholstered apron, paired welt cords.
+  function cushion(y,w,d,h,centre){
+   const section=(t,b)=>{
+    const r=power(Math.max(0,cos(b)-1e-12),.29),u=power(cos(t),.29),v=power(sin(t),.29)
+    return [w*u*r,y+h*power(sin(b),.42),centre+d*v*r,.82+.16*sin(b)]
+   }
+   skin(72,24,(u,v)=>section(u*tau,(v-.5)*PI))
+   for(const b of [-.47,.47])piping(Array.from({length:72},(_,i)=>V(...section(i*tau/72,b))),.004,welt,true)
+  }
+  cushion(.307,.434,.399,.082,-.014)
+  cushion(.451,.323,.349,.084,-.082)
+  for(const a of [-1,1]){
+   // Rolled arms taper into the back; the fronts are edged in brass tacks.
+   function arm(u,v){
+    const f=power(sin(v),.36),r=power(Math.max(0,cos(v)-1e-12),.32),t=(f+1)/2
+    const h=.695+.178*t**3+.023*exp(-t*8)
+    const k=power(cos(u),.55)*r,l=power(sin(u),.56)*r
+    const roll=exp(-((l-.60)**2)*7)
+    return [a*(.367+.017*l+(.073+.033*roll)*k),.327+(h-.327)*(.5+.5*l),-.07+.348*f,.73+.19*l-.12*roll]
+   }
+   skin(52,38,(u,v)=>arm(u*tau,(v-.5)*PI))
+   const edge=t=>V(...arm(t*tau,-.715))
+   piping(Array.from({length:56},(_,i)=>edge(i/56)),.005,welt,true)
+   const outline=new T.CatmullRomCurve3(Array.from({length:80},(_,i)=>V(...arm(i*tau/80,-.86))),true)
+   for(let i=0;i<29;i++)studs.push(outline.getPointAt(i/29).add(V(0,0,-.003)))
+   piping(path(35,v=>V(...arm(1.18,-.708+v*1.416))),.0035)
+   for(const b of [-1,1]){
+    const leg=put(new T.LatheGeometry([[.026,0],[.028,.019],[.028,.038],[.039,.122],[.043,.14],[.039,.155],[.049,.171],[.052,.183],[.052,.25]].map(p=>new T.Vector2(...p)),20),oak)
+    leg.position.set(a*.34,.016,b*.319-.014)
+    leg.rotation.z=a*.073;leg.rotation.x=-b*.077
+    const foot=put(new T.CylinderGeometry(.03,.027,.036,20),metal)
+    foot.position.copy(leg.position);foot.position.y=.032
+    const shadow=new T.Mesh(new T.PlaneGeometry(.25,.25),contact)
+    shadow.rotation.x=-PI/2;shadow.position.set(leg.position.x,.022,leg.position.z);chair.add(shadow)
+    const ring=put(new T.TorusGeometry(.044,.004,8,24),metal)
+    ring.position.copy(leg.position).add(V(-a*.011,.147,-b*.011));ring.rotation.x=PI/2
+   }
+  }
+  for(const [points,r,mat] of [[studs,.0065,metal],[buttons,.013,welt]]){
+   const o=new T.InstancedMesh(new T.SphereGeometry(r,12,8),mat,points.length)
+   points.forEach((p,i)=>o.setMatrixAt(i,new T.Matrix4().makeTranslation(p.x,p.y,p.z)))
+   o.receiveShadow=true;chair.add(o)
+  }
+  const shade=new T.Mesh(new T.PlaneGeometry(1.52,1.32),contact)
+  shade.rotation.x=-PI/2;shade.position.y=.021;chair.add(shade)
  }
- box(leather,cx,.306,cz,1,.24,.9);oval(leather,cx,.43,cz,.5,.13,.545);oval(leather,cx,.744,cz+.386,.6,.6,.165)
- for(let i=-2;i<=2;i++)for(let j=0;j<3;j++)oval(std(0x552312,{roughness:.82}),cx+i*.18,.72+j*.163,cz+.29,.112,.105,.078)
-
  // ---- face-out displays, brass bookends, brass plaques
  const groups=[],plateMeshes=[]
  for(const s of SHELVES){
