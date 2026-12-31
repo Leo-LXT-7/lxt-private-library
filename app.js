@@ -1,5 +1,5 @@
 import {books,themes} from './library.js'
-import {file as jfile,ratio as jratio,source as jsource,label as jlabel} from './jackets.js?v=v2'
+import {file as jfile,ratio as jratio,source as jsource,label as jlabel} from './jackets.js?v=v3'
 const el=id=>document.getElementById(id),on=(id,f)=>el(id).onclick=f
 const pick=v=>['zh','en'].includes(v)?v:null
 const saved=(()=>{try{return localStorage.getItem('lxt-books-lang')}catch{}})()
@@ -82,7 +82,7 @@ const jacket=i=>'<span class="jacket" style="aspect-ratio:'+coverRatio(i)+'"><im
 const official=i=>book(i).link||''
 const lookup=i=>'https://openlibrary.org/search?q='+encodeURIComponent(book(i).en)
 
-const modal=el('modal'),page=el('page'),start={x:-.66,y:1.58,z:2.10,yaw:-.22,pitch:-.113},seat={x:1.86,y:1.19,z:1.29,yaw:.55,pitch:-.09}
+const modal=el('modal'),page=el('page'),start={x:-.66,y:1.58,z:2.10,yaw:-.22,pitch:-.113},seat={x:1.79,y:1.15,z:.82,yaw:.60,pitch:-.10}
 let p={...start},scene,active=false,seated=false,previous,focus=-1,keys={},joy=[0,0],anim=null,dirty=true,mode='',last=0,timer,loading=false,drag,idle
 function say(t){el('status').textContent=t;clearTimeout(timer);timer=setTimeout(()=>el('status').textContent='',3000)}
 function show(html,m){request++;keys={};joy=[0,0];mode=m;modal.className=m;page.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;el('close').focus({preventScroll:true})}
@@ -263,6 +263,8 @@ function markers(){
  const s=nearest(),pt=scene.project(s.x,2.545,s.z+(s.rot===0?.42:-.42))
  shelfPin.hidden=!!anim||modal.open||Math.hypot(p.x-s.x,p.z-s.z)<1.9||!pt||pt[1]<84||pt[1]>innerHeight-84||pt[0]<12||pt[0]>innerWidth-12
  if(!shelfPin.hidden){const half=Math.max(56,shelfPin.offsetWidth/2+10);shelfPin.style.left=clamp(pt[0],half,innerWidth-half)+'px';shelfPin.style.top=pt[1]+'px'}
+ el('dock').classList.toggle('near',!seated&&Math.hypot(p.x-1.86,p.z-1.34)<1.55)
+ el('dock').classList.toggle('seated',seated)
 }
 function frame(now){
  if(!active)return
@@ -283,6 +285,7 @@ function frame(now){
  requestAnimationFrame(frame)
 }
 let plates=[]
+if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))window.__go=(o,seatMe)=>{if(seatMe!==undefined)seated=!!seatMe;Object.assign(p,o);dirty=true}
 function bind(c){
  c.onpointerdown=e=>{if(anim)return;c.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:p.yaw,pitch:p.pitch};wake()}
  c.onpointermove=e=>{if(!drag&&e.pointerType==='mouse'){const h=scene.hit(e.clientX,e.clientY);c.style.cursor=h&&h.t?'pointer':''}if(drag?.id!==e.pointerId||anim)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
@@ -335,6 +338,6 @@ el('full').setAttribute('aria-label',T.full);el('full').title=T.full
 el('guide').setAttribute('aria-label',T.guideTitle);el('guide').title=T.guideTitle
 el('lang').textContent=T.lang
 el('sit').textContent=T.sit
-function wake(){clearTimeout(idle);el('dock').style.opacity='1';idle=setTimeout(()=>{if(active&&!modal.open)el('dock').style.opacity='.28'},4200)}
+function wake(){clearTimeout(idle);document.body.classList.remove('quiet');idle=setTimeout(()=>{if(active&&!modal.open&&!drag)document.body.classList.add('quiet')},3600)}
 window.addEventListener('pointerdown',wake,{passive:true});window.addEventListener('keydown',wake)
 wake()

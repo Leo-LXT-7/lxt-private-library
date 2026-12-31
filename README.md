@@ -9,7 +9,7 @@ LXT Digital Space 的三维书房。推开落地页那扇门，走进一间可�
 纯静态，无构建步骤、无 npm 依赖、无外部 CDN。
 
 - `three.js`（r160，MIT）随仓库自带，从本地加载，不走任何 CDN
-- 房间几何与光照由 `scene.js` 生成，纹理来自 `atlas.png`（室内材质图集）与 `study.png`（窗外风景）
+- 房间几何与光照由 `scene.js` 生成，纹理来自 `atlas.png`（室内材质图集）与 `assets/garden.webp`（窗外庭院）
 - 阅读器与目录由 `app.js` 驱动，书籍数据在 `books/` 下按书分文件加载
 - 封面由 `jackets.js` 映射到 `covers/` 下的原件
 
@@ -22,8 +22,8 @@ app.js          交互、目录、阅读器、进度保存
 scene.js        三维房间（imports three.js）
 jackets.js      封面映射与来源标注
 three.js        Three.js r160（MIT）
-atlas.png       室内材质图集
-study.png       窗外风景
+atlas.png       室内材质图集（书脊/地毯/油画/木纹）
+assets/         窗外庭院、两幅画的原图与 webp
 covers/         十本书的封面（按选样编号保存的 WebP）
 books/          index.json（书目与来源）+ 每本书的目录与正文
 ```
@@ -51,3 +51,9 @@ python -m http.server 4322
 ## 部署
 
 Cloudflare Pages 直连本仓库 `main` 分支，无构建命令，输出目录为仓库根目录。`_headers` 里给了静态资源的缓存策略。
+
+## 视觉升级（V3）
+
+渲染管线、天花/窗/书柜/桌面/灯光在本轮重做过一遍，详单与外部资产许可见 docs/VISUAL-UPGRADE.md。要点：MeshStandardMaterial + ACES + PMREM 环境光、按需渲染、井字格石膏天花、单一窗框 + 羽化庭院照片、书脊图集取样越界修复、桌面木纹取样修复。
+
+窗外庭院照片来自 Wikimedia Commons（作者 Acabashi，CC BY-SA 4.0），落地页页脚已署名；左墙水墨与后墙油画均为公有领域。

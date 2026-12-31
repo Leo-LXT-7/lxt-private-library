@@ -4,3 +4,6 @@ books/_src/
 # local review screenshots
 screenshots/
 covers/_src2/
+
+# source originals for the webp conversions in assets/ (Commons filenames are recorded in docs/VISUAL-UPGRADE.md)
+assets/*-src.jpg
