@@ -1,1 +1,290 @@
-[{"url":"https://github.com/GITenberg/The-Republic_1497/blob/013f8ef56b6abf6165755ed1a88d4cdcc512be6c/1497.txt","count":11},{"url":"https://github.com/GITenberg/Les-Mis-rables_135/blob/913d26c4e33bc23cc91d79104ad0e939b4cd91ea/135-0.txt","count":366},{"url":"https://github.com/GITenberg/Meditations_2680/blob/f586bf5b5ac4ace02faf101904ad43d11170fdeb/2680.txt","count":16},{"url":"https://github.com/GITenberg/Walden-and-On-The-Duty-Of-Civil-Disobedience_205/blob/0efbef2325160440b0a7ca7e5130ef566a969985/205-0.txt","count":18},{"url":"https://github.com/GITenberg/Pride-and-Prejudice_1342/blob/81db45c9c48c592f0b77f01fc59e677ad0a5634e/1342-0.txt","count":61},{"url":"https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/sishu/lunyu.json","count":20},{"url":"https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/sishu/mengzi.json","count":14},{"url":"https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/sishu/daxue.json","count":1},{"url":"https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/sishu/zhongyong.json","count":1},{"url":"https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/wujing/shijing.json","count":305}]
+[ {
+  "id": 0,
+  "zh": "理想国",
+  "en": "The Republic",
+  "theme": "philosophy",
+  "status": "full",
+  "url": "https://github.com/GITenberg/The-Republic_1497/blob/013f8ef56b6abf6165755ed1a88d4cdcc512be6c/1497.txt",
+  "count": "10 卷及导言"
+ }, {
+  "id": 1,
+  "zh": "悲惨世界",
+  "en": "Les Misérables",
+  "theme": "literature",
+  "status": "full",
+  "url": "https://github.com/GITenberg/Les-Mis-rables_135/blob/913d26c4e33bc23cc91d79104ad0e939b4cd91ea/135-0.txt",
+  "count": "5 部 · 365 章及序言"
+ }, {
+  "id": 2,
+  "zh": "沉思录",
+  "en": "Meditations",
+  "theme": "literature",
+  "status": "full",
+  "url": "https://github.com/GITenberg/Meditations_2680/blob/f586bf5b5ac4ace02faf101904ad43d11170fdeb/2680.txt",
+  "count": "12 卷及附录"
+ }, {
+  "id": 3,
+  "zh": "瓦尔登湖",
+  "en": "Walden",
+  "theme": "literature",
+  "status": "full",
+  "url": "https://github.com/GITenberg/Walden-and-On-The-Duty-Of-Civil-Disobedience_205/blob/0efbef2325160440b0a7ca7e5130ef566a969985/205-0.txt",
+  "count": "18 章"
+ }, {
+  "id": 4,
+  "zh": "傲慢与偏见",
+  "en": "Pride and Prejudice",
+  "theme": "more",
+  "status": "full",
+  "url": "https://github.com/GITenberg/Pride-and-Prejudice_1342/blob/81db45c9c48c592f0b77f01fc59e677ad0a5634e/1342-0.txt",
+  "count": "61 章"
+ }, {
+  "id": 5,
+  "zh": "论语",
+  "en": "The Analects",
+  "theme": "more",
+  "status": "full",
+  "url": "https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/sishu/lunyu.json",
+  "count": "20 篇"
+ }, {
+  "id": 6,
+  "zh": "孟子",
+  "en": "Mencius",
+  "theme": "more",
+  "status": "full",
+  "url": "https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/sishu/mengzi.json",
+  "count": "14 篇"
+ }, {
+  "id": 7,
+  "zh": "大学",
+  "en": "The Great Learning",
+  "theme": "more",
+  "status": "full",
+  "url": "https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/sishu/daxue.json",
+  "count": "全篇"
+ }, {
+  "id": 8,
+  "zh": "中庸",
+  "en": "The Doctrine of the Mean",
+  "theme": "more",
+  "status": "full",
+  "url": "https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/sishu/zhongyong.json",
+  "count": "全篇"
+ }, {
+  "id": 9,
+  "zh": "诗经",
+  "en": "The Book of Songs",
+  "theme": "more",
+  "status": "full",
+  "url": "https://github.com/gujilab/chinese-classical-corpus/blob/09a6873e46760f20027e20bf48814f5c5cc05d66/output/wujing/shijing.json",
+  "count": "305 首"
+ }, {
+  "id": 10,
+  "zh": "精神现象学",
+  "en": "Phenomenology of Spirit",
+  "theme": "philosophy",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=Phenomenology%20of%20Spirit",
+  "count": "序言、导论与八章"
+ }, {
+  "id": 11,
+  "zh": "历史哲学",
+  "en": "Lectures on the Philosophy of History",
+  "theme": "philosophy",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=Lectures%20on%20the%20Philosophy%20of%20History",
+  "count": "导论与四部分"
+ }, {
+  "id": 12,
+  "zh": "查拉图斯特拉如是说",
+  "en": "Thus Spoke Zarathustra",
+  "theme": "philosophy",
+  "status": "full",
+  "url": "https://www.gutenberg.org/ebooks/1998",
+  "count": "四部 · 八十一章"
+ }, {
+  "id": 13,
+  "zh": "庄子",
+  "en": "Zhuangzi",
+  "theme": "philosophy",
+  "status": "official",
+  "url": "https://ctext.org/zhuangzi/zh",
+  "count": "内篇七篇"
+ }, {
+  "id": 14,
+  "zh": "历史的教训",
+  "en": "The Lessons of History",
+  "theme": "civilization",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=The%20Lessons%20of%20History",
+  "count": "十三章"
+ }, {
+  "id": 15,
+  "zh": "枪炮、病菌与钢铁",
+  "en": "Guns, Germs, and Steel",
+  "theme": "civilization",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=Guns%2C%20Germs%2C%20and%20Steel",
+  "count": "前言与十九章"
+ }, {
+  "id": 16,
+  "zh": "旧制度与大革命",
+  "en": "The Old Regime and the Revolution",
+  "theme": "civilization",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=The%20Old%20Regime%20and%20the%20Revolution",
+  "count": "三卷"
+ }, {
+  "id": 17,
+  "zh": "史记",
+  "en": "Records of the Grand Historian",
+  "theme": "civilization",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=Records%20of%20the%20Grand%20Historian",
+  "count": "本纪、世家、列传选篇"
+ }, {
+  "id": 18,
+  "zh": "技术与文明",
+  "en": "Technics and Civilization",
+  "theme": "civilization",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=Technics%20and%20Civilization",
+  "count": "八章"
+ }, {
+  "id": 19,
+  "zh": "科学革命的结构",
+  "en": "The Structure of Scientific Revolutions",
+  "theme": "discovery",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=The%20Structure%20of%20Scientific%20Revolutions",
+  "count": "十三章与后记"
+ }, {
+  "id": 20,
+  "zh": "无穷的开始",
+  "en": "The Beginning of Infinity",
+  "theme": "discovery",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=The%20Beginning%20of%20Infinity",
+  "count": "十八章"
+ }, {
+  "id": 21,
+  "zh": "生命是什么",
+  "en": "What Is Life?",
+  "theme": "discovery",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=What%20Is%20Life%3F",
+  "count": "七章"
+ }, {
+  "id": 22,
+  "zh": "哥德尔、艾舍尔、巴赫",
+  "en": "Gödel, Escher, Bach",
+  "theme": "discovery",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=G%C3%B6del%2C%20Escher%2C%20Bach",
+  "count": "二十章与对话"
+ }, {
+  "id": 23,
+  "zh": "千脑智能",
+  "en": "A Thousand Brains",
+  "theme": "discovery",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=A%20Thousand%20Brains",
+  "count": "三部分十五章"
+ }, {
+  "id": 24,
+  "zh": "The Creative Act: A Way of Being",
+  "en": "The Creative Act: A Way of Being",
+  "theme": "creation",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=The%20Creative%20Act%3A%20A%20Way%20of%20Being",
+  "count": "七十八篇短章"
+ }, {
+  "id": 25,
+  "zh": "设计心理学",
+  "en": "The Design of Everyday Things",
+  "theme": "creation",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=The%20Design%20of%20Everyday%20Things",
+  "count": "六章"
+ }, {
+  "id": 26,
+  "zh": "设计中的设计",
+  "en": "Design of Design",
+  "theme": "creation",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=Design%20of%20Design",
+  "count": "六章"
+ }, {
+  "id": 27,
+  "zh": "建筑模式语言",
+  "en": "A Pattern Language",
+  "theme": "creation",
+  "status": "official",
+  "url": "https://patternlanguage.com/",
+  "count": "253 个模式"
+ }, {
+  "id": 28,
+  "zh": "黑客与画家",
+  "en": "Hackers & Painters",
+  "theme": "creation",
+  "status": "official",
+  "url": "https://paulgraham.com/hp.html",
+  "count": "十五篇"
+ }, {
+  "id": 29,
+  "zh": "从0到1",
+  "en": "Zero to One",
+  "theme": "independence",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=Zero%20to%20One",
+  "count": "十四章"
+ }, {
+  "id": 30,
+  "zh": "纳瓦尔宝典",
+  "en": "The Almanack of Naval Ravikant",
+  "theme": "independence",
+  "status": "official",
+  "url": "https://www.navalmanack.com/",
+  "count": "两部分"
+ }, {
+  "id": 31,
+  "zh": "The Mom Test",
+  "en": "The Mom Test",
+  "theme": "independence",
+  "status": "official",
+  "url": "https://www.momtestbook.com/",
+  "count": "九章"
+ }, {
+  "id": 32,
+  "zh": "The Minimalist Entrepreneur",
+  "en": "The Minimalist Entrepreneur",
+  "theme": "independence",
+  "status": "official",
+  "url": "https://www.minimalistentrepreneur.com/",
+  "count": "十章"
+ }, {
+  "id": 33,
+  "zh": "Company of One",
+  "en": "Company of One",
+  "theme": "independence",
+  "status": "intro",
+  "url": "https://openlibrary.org/search?q=Company%20of%20One",
+  "count": "九章"
+ }, {
+  "id": 34,
+  "zh": "悉达多",
+  "en": "Siddhartha",
+  "theme": "literature",
+  "status": "full",
+  "url": "https://www.gutenberg.org/ebooks/2499",
+  "count": "十二章"
+ }, {
+  "id": 35,
+  "zh": "月亮与六便士",
+  "en": "The Moon and Sixpence",
+  "theme": "literature",
+  "status": "full",
+  "url": "https://www.gutenberg.org/ebooks/222",
+  "count": "五十八章"
+ }
+]

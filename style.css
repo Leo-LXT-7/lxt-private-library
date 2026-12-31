@@ -39,3 +39,28 @@ dialog.reader{width:min(820px,96vw);height:91dvh;max-height:94dvh;padding:0;over
 #paper{overflow:auto;overscroll-behavior:contain;padding:28px 9% 60px;line-height:2.04;font-family:Georgia,"Songti SC",STSong,serif;outline:none;overflow-wrap:anywhere}#paper h2{font-size:1.3em;line-height:1.55;margin:10px 0 28px;letter-spacing:.04em}
 #paper p{font:inherit;margin:0 0 1em}#paper:lang(en){line-height:1.76}#paper:lang(en) h2{letter-spacing:.01em}#end{border:1px solid #98734766;padding:12px 18px;border-radius:4px}
 @media(max-width:700px){.library{grid-template-columns:1fr}.reader#modal{width:100vw;max-width:none;height:100dvh;max-height:none;border-radius:0}.rbar{gap:12px;padding-left:5%}.rbar button{font-size:14px}#paper{padding:18px 6% 52px}.row{padding:14px 0}.reader #close{right:9px}.foot{padding-right:5%}}
+.group{margin:0}
+.ghead{display:flex;align-items:baseline;gap:12px;padding:26px 0 6px;border-top:1px solid #ac90675e;margin-top:22px}
+.gno{font:13px Georgia;letter-spacing:.16em;color:#8d6a3f;min-width:24px}
+.gzh{font-family:"Songti SC",STSong,SimSun,serif;font-size:19px;letter-spacing:.1em;color:#33251a}
+.gen{font:11px Georgia;letter-spacing:.2em;color:#a3937c}
+.ghint{margin-left:auto;font:12px Georgia,serif;color:#a3937c;letter-spacing:.04em;text-align:right}
+html:lang(en) .gzh{font-family:Georgia,'Times New Roman',serif;font-size:19px;letter-spacing:.02em}
+.st{display:inline-block;font:11px/1.6 Georgia,system-ui;letter-spacing:.1em;padding:1px 7px;border-radius:3px;border:1px solid transparent}
+.s-full{color:#3f5d43;border-color:#3f5d4355;background:#3f5d4314}
+.s-official{color:#8a5a26;border-color:#8a5a2655;background:#8a5a2614}
+.s-intro{color:#7a6b58;border-color:#7a6b5833;background:#7a6b5810}
+.meta2{font-size:13px;color:#7a6b58;letter-spacing:.05em;margin:10px 0 0;text-align:center}
+.blurb{margin:20px 0 0;font-size:16px;line-height:1.98;color:#3a2c1e}
+.asks{margin:22px 0 0;padding:18px 22px;background:#efe4cf;border-radius:5px}
+.asks small{color:#8d6a3f}
+.asks ul{margin:12px 0 0;padding-left:20px;line-height:1.95;font-size:16px;color:#3a2c1e}
+.asks li{margin:1px 0}
+.link{display:inline-flex;align-items:center;height:46px;padding:0 22px;border-radius:4px;text-decoration:none;font-size:15px;letter-spacing:.1em;transition:.25s}
+.link.primary{background:#392917;color:#fff3dc}
+.link.primary:hover{background:#4a3520;color:#fff8ea}
+.link.ghost{background:none;color:#6b5335;border:1px solid #8b6b4344}
+.link.ghost:hover{color:#895a28;border-color:#8b6b4399}
+
+.epigraph{margin:44px 0 0;padding-top:22px;border-top:1px solid #ac90675e;font-family:"Songti SC","Noto Serif CJK SC",STSong,SimSun,serif;font-style:italic;font-size:14px;line-height:1.75;color:#8d7659;text-align:center;letter-spacing:.04em;max-width:38em;margin-left:auto;margin-right:auto}
+@media(max-width:560px){.epigraph{font-size:13px;margin-top:32px;line-height:1.8}}

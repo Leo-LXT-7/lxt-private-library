@@ -1,5 +1,17 @@
-import {file,frame} from './jackets.js'
 import * as T from './three.js'
+import {books as LIB, themes} from './library.js'
+
+const SHELVES=[
+ {t:'philosophy',x:-2.46,z:-2.82,rot:0},
+ {t:'civilization',x:-.82,z:-2.82,rot:0},
+ {t:'discovery',x:.82,z:-2.82,rot:0},
+ {t:'creation',x:2.46,z:-2.82,rot:0},
+ {t:'independence',x:.82,z:2.82,rot:Math.PI},
+ {t:'literature',x:-.82,z:2.82,rot:Math.PI},
+ {t:'more',x:-2.46,z:2.82,rot:Math.PI}
+]
+export const plates=SHELVES.map(s=>({theme:s.t,x:s.x,z:s.z,rot:s.rot}))
+
 export async function build(host){
  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})
  const S=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.025,30),loader=new T.TextureLoader()
@@ -14,7 +26,7 @@ export async function build(host){
  return lit?new T.MeshBasicMaterial({map:m}):material(0xffffff,m)
  }
  const wood=tex(.51,.01,.48,.48),shelf=tex(.003,.003,.492,.49),rug=tex(.003,.505,.492,.49),art=tex(.505,.505,.49,.49),windowMat=tex(.831,.005,.16,.50,photo,true)
- const trim=material(0x482516),ebony=material(0x25130c),gold=material(0xc18a43,null,50),cream=material(0xead5ac),leather=material(0x79341c,null,35),black=material(0x1b110b)
+ const trim=material(0x482516),ebony=material(0x25130c),gold=material(0xc18a43,null,50),brass=material(0x8a6836,null,45),cream=material(0xead5ac),leather=material(0x79341c,null,35),black=material(0x1b110b)
  const cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,24,16)
  function shape(g,m,x,y,z,w,h,d,cast=true){let o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=cast;o.receiveShadow=true;S.add(o);return o}
  function box(...a){return shape(cube,...a)}
@@ -62,10 +74,8 @@ export async function build(host){
  part(wood,a*.394,.38,.225,.735,.59,.096)
  part(trim,a*.394,.38,.28,.624,.47,.026)
  part(wood,a*.394,.38,.30,.56,.413,.022)
- part(gold,a*.103,.51,.338,.035,.036,.04)
  }
  for(let y of [.1,.71,3.44,3.57])part(wood,0,y,.22,1.65,.087,.28)
- part(gold,0,3.32,.377,.65,.04,.09);part(gold,0,3.37,.3,.035,.14,.18)
  }
  for(let i of [-2.46,-.82,.82,2.46]){bay(i,-2.82,0);bay(i,2.82,Math.PI)}
  for(let z of [-1.65,0,1.65])bay(-3.21,z,Math.PI/2)
@@ -74,7 +84,7 @@ export async function build(host){
  function painting(x,y,z,dir){
  for(let [m,j,w,h] of [[black,0,1.57,1.14],[gold,1,1.5,1.08],[trim,2,1.43,1],[gold,3,1.38,.95],[art,4,1.32,.89]])box(m,x,y,z+j*.024*dir,w,h,.05)
  }
- painting(.82,2.26,-2.48,1);painting(-.82,2.1,2.48,-1)
+ painting(2.46,2.12,2.46,-1)
  // desk with drawers, blotter, open journal and banker's lamp
  let X=.98,Z=-.37
  box(wood,X,.79,Z,2.32,.108,1.05);box(trim,X,.72,Z,2.24,.055,1);box(wood,X,.63,Z,2.18,.15,.91)
@@ -87,7 +97,7 @@ export async function build(host){
  const pen=new T.Mesh(new T.CylinderGeometry(.0042,.0085,.16,10),material(0x1b1917,null,70))
  pen.position.set(X+.6,.851,Z+.18);pen.rotation.set(0,.62,Math.PI/2);pen.castShadow=true;S.add(pen)
  for(let a of [-1,1]){box(cream,X+a*.145,.89,Z+.05,.295,.038,.383).rotation.z=a*.105;for(let j=0;j<14;j++)box(trim,X+a*.145,.911,Z-.10+j*.019,.19*(1-j*.03),.001,.0025,false).rotation.z=a*.105}
- let lx=1.76,brass=material(0x8a6836,null,45)
+ let lx=1.76
  oval(brass,lx,.862,Z,.115,.026,.115);rod(brass,lx,1.07,Z,.013,.4);oval(material(0x0b562d,null,80),lx,1.29,Z,.198,.092,.102);glow(lx,1.212,Z+.03,.55,1.25,0xffd9a8)
  box(new T.MeshBasicMaterial({color:0xffeed0}),lx,1.244,Z,.165,.005,.082,false)
  // leather club chair facing bookshelves
@@ -98,55 +108,115 @@ export async function build(host){
  }
  box(leather,cx,.306,cz,1,.24,.9);oval(leather,cx,.43,cz,.505,.134,.55);oval(leather,cx,.746,cz+.388,.6,.61,.17)
  for(let i=-2;i<=2;i++)for(let j=0;j<3;j++)oval(leather,cx+i*.18,.72+j*.165,cz+.288,.113,.106,.079)
- // Face-out display, two wooden ledges with brass inlay
- const books=[],restZ=-2.543
+ // themed face-out displays on the seven shelf units
+ const groups=[],plateMeshes=[]
  let dirty=true
- for(const y of [1.39,1.725]){
-  box(wood,-.82,y,-2.535,1.47,.041,.179,false)
-  box(gold,-.82,y,-2.444,1.43,.004,.003,false)
+ for(const s of SHELVES){
+  const c=Math.cos(s.rot),sn=Math.sin(s.rot)
+  const put=(m,u,y,v,w,h,d)=>{const o=box(m,s.x+u*c+v*sn,y,s.z-u*sn+v*c,w,h,d,false);o.rotation.y=s.rot;return o}
+  const set=LIB.filter(b=>b.theme===s.t)
+  const step=Math.min(.30,1.42/set.length)
+  set.forEach((b,k)=>{
+   const u=(k-(set.length-1)/2)*step,v=.30
+   b.slot={x:s.x+u*c+v*sn,z:s.z-u*sn+v*c,level:1.725,rot:s.rot}
+  })
  }
- async function displayBook(i){
-  const img=new Image()
-  img.src=file(i)
-  await img.decode()
+ // brass plaque with the theme name, set into the top row of each unit
+  let plateCanvas=theme=>{
+  const c=document.createElement('canvas');c.width=1024;c.height=260
+  const x=c.getContext('2d')
+  x.fillStyle='#241a12';x.fillRect(0,0,c.width,c.height)
+  const g=x.createLinearGradient(0,0,0,c.height)
+  g.addColorStop(0,'#3a2a1b');g.addColorStop(.5,'#241a12');g.addColorStop(1,'#1c130c')
+  x.fillStyle=g;x.fillRect(0,0,c.width,c.height)
+  x.strokeStyle='#b98d4d';x.lineWidth=3;x.strokeRect(14,14,c.width-28,c.height-28)
+  x.strokeStyle='rgba(185,141,77,.4)';x.lineWidth=1;x.strokeRect(26,26,c.width-52,c.height-52)
+  const spaced=(t,y,size,color,weight)=>{
+   x.fillStyle=color;x.font=weight+' '+size+'px Georgia,"Times New Roman",serif';x.textBaseline='middle'
+   const ls=size*.42,total=[...t].reduce((a,ch)=>a+x.measureText(ch).width+ls,0)-ls
+   let cx=(c.width-total)/2
+   for(const ch of t){x.fillText(ch,cx,y);cx+=x.measureText(ch).width+ls}
+  }
+  spaced(theme.en.toUpperCase(),86,34,'#e8d3ac','600')
+  x.fillStyle='#c9a76a';x.fillRect(c.width/2-120,116,240,2)
+  x.fillStyle='#f0e6d2';x.font='400 54px "Songti SC",SimSun,serif';x.textAlign='center';x.textBaseline='middle'
+  x.fillText(theme.zh, c.width/2, 152)
+  x.fillStyle='#b08c55';x.font='400 26px Georgia,serif'
+  x.fillText(theme.no+'   ·   '+theme.range, c.width/2, 214)
+  return c
+ }
+ for(const s of SHELVES){
+  const theme=themes.find(t=>t.id===s.t)
+  const map=new T.CanvasTexture(plateCanvas(theme));map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+  const c=Math.cos(s.rot),sn=Math.sin(s.rot)
+  const m=new T.Mesh(new T.PlaneGeometry(.74,.188),new T.MeshBasicMaterial({map,color:0xf2e6d4}))
+  m.position.set(s.x+.40*sn,2.24,s.z+.40*c);m.rotation.y=s.rot
+  m.userData={plate:s.t}
+  S.add(m);plateMeshes.push(m)
+  if(!low)glow(s.x+.1*sn,2.42,s.z+.72*c,.26,1.5,0xffe0b4)
+ }
+ async function displayBook(b){
+  let bmp=null
+  try{const r=await fetch('covers/'+b.id+'.webp');bmp=await createImageBitmap(await r.blob())}catch{}
+  const ratio=bmp?bmp.width/bmp.height:2/3
   const c=document.createElement('canvas')
-  const ratio=[2/3,2/3,2/3,2/3,2/3,.665,.702,.729,.615,.659][i]
   c.height=720;c.width=Math.round(720*ratio)
   const ctx=c.getContext('2d')
-  const [x,y,w,h]=frame(i),W=img.naturalWidth,H=img.naturalHeight
-  if(i<5)ctx.drawImage(img,0,0,c.width,c.height)
-  else ctx.drawImage(img,x*W,y*H,w*W,h*H,0,0,c.width,c.height)
+  if(bmp)ctx.drawImage(bmp,0,0,c.width,c.height)
+  else{
+   ctx.fillStyle=b.c;ctx.fillRect(0,0,c.width,c.height)
+   ctx.fillStyle='#f0e6d2';ctx.font='400 64px "Songti SC",SimSun,serif';ctx.textAlign='center'
+   ctx.fillText(b.zh.slice(0,6),c.width/2,c.height/2)
+  }
   const shade=ctx.createLinearGradient(0,0,c.width,0)
   for(const [stop,color] of [[0,'#1a0d0566'],[.016,'#fff7dd36'],[.037,'#190b0540'],[.052,'#0000'],[.985,'#0000'],[1,'#24120342']])shade.addColorStop(stop,color)
   ctx.fillStyle=shade;ctx.fillRect(0,0,c.width,c.height)
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
-  const g=new T.Group(),height=.286,width=height*ratio,d=[.05,.068,.038,.041,.048,.027,.034,.023,.03,.039][i]
-  g.position.set(-1.34+i%5*.26,(i<5?1.725:1.39)+.021+height/2,restZ)
-  const binding=material([0x17443d,0x75201a,0x30344a,0x455035,0x684153,0x50402e,0x263f54,0x5c3025,0x426154,0x753528][i])
-  function add(m,u,v,z,a,b,depth){g.add(box(m,u,v,z,a,b,depth,false))}
-  add(cream,0,0,0,width-.009,height-.009,d-.006)
-  for(const side of [-1,1])add(binding,0,0,side*(d/2-.002),width,height,.004)
-  add(binding,-width/2+.002,0,0,.004,height,d)
+  const g=new T.Group()
+  const height=.300+(b.id%5)*.009+(b.id%3)*.005,width=height*ratio
+  const depth=.042+((b.id*37)%13)/13*.034
+  const sl=b.slot
+  const zj=((b.id%3)-1)*.011
+  g.position.set(sl.x,sl.level+.021+height/2,sl.z+zj)
+  g.rotation.y=sl.rot
+  g.userData={rest:{x:sl.x,y:sl.level+.021+height/2,z:sl.z+zj},rot:sl.rot,id:b.id}
+  const binding=new T.Color(b.c)
+  function add(m,u,v,z,a,bb,d){const o=box(m,u,v,z,a,bb,d,false);g.add(o);return o}
+  add(material(binding, null, 20),0,0,0,width-.008,height-.008,depth)
   const face=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map,color:0xfff6e8}))
-  face.position.z=d/2+.0006;g.add(face);S.add(g);books[i]=g
+  face.position.z=depth/2+.0006;g.add(face)
+  const sbShade=new T.Mesh(new T.PlaneGeometry(width+.06,height+.06),new T.MeshBasicMaterial({color:0x100804,transparent:true,opacity:.42}))
+  sbShade.position.z=-depth/2-.006;g.add(sbShade)
+  add(new T.MeshBasicMaterial({color:0x1b120a}),0,-height/2+.005,depth/2+.002,width+.004,.010,.006)
+  S.add(g);groups.push(g)
  }
- await Promise.all(Array.from({length:10},(_,i)=>displayBook(i)))
+ await Promise.all(LIB.map(displayBook))
  function resize(){
  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,low?1.2:1.5,Math.sqrt(1120000/innerWidth/innerHeight)))
  cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?75:62;cam.updateProjectionMatrix();dirty=true
  }
  resize();addEventListener('resize',resize);host.append(renderer.domElement)
  const ray=new T.Raycaster()
- return {canvas:renderer.domElement,books,
+ if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))window.__study={cam,groups,plates:plateMeshes,scene:S}
+ return {canvas:renderer.domElement,books:groups,plates:plateMeshes,
  render(p,selected,dt,force){
  let moved=false
- books.forEach((o,i)=>{
-  const target=restZ+(selected===i?.13:0),gap=target-o.position.z
-  if(Math.abs(gap)>.0001){moved=true;o.position.z+=gap*Math.min(1,dt*10)}
+ groups.forEach((o)=>{
+  const rest=o.userData.rest,rot=o.userData.rot,push=selected===o.userData.id?.14:0
+  const tx=rest.x+push*Math.sin(rot),tz=rest.z+push*Math.cos(rot)
+  const gx=tx-o.position.x,gz=tz-o.position.z
+  if(Math.abs(gx)>.0001||Math.abs(gz)>.0001){moved=true;o.position.x+=gx*Math.min(1,dt*10);o.position.z+=gz*Math.min(1,dt*10)}
  })
  if(!force&&!dirty&&!moved)return false
  cam.position.set(p.x,p.y,p.z);cam.rotation.set(p.pitch,p.yaw,0,'YXZ');renderer.render(S,cam);dirty=false;return true},
  project(x,y,z){let v=new T.Vector3(x,y,z).project(cam);return v.z>1||v.z<0?null:[(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2]},
- hit(x,y){ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),cam);let r=ray.intersectObjects(books,true)[0];if(r)return books.indexOf(r.object.parent);return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())}
+ hit(x,y){
+  ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),cam)
+  let r=ray.intersectObjects(groups,true)[0]
+  if(r)return {t:'book',i:r.object.parent.userData.id}
+  let q=ray.intersectObjects(plateMeshes,true)[0]
+  if(q)return {t:'plate',theme:q.object.userData.plate}
+  return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
+ }
  }
 }
