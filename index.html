@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>私人书房 · LXT Digital Space</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div id="room"></div>
+<div id="landing">
+<section><div class="eyebrow"><i></i> THE PRIVATE STUDY</div>
+<h1>私人书房</h1>
+<p>在书架间漫步，翻开一本经典。</p>
+<button id="enter" class="primary"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V4h11v17M6 4l8-2v20l-8-1m5-10v2"/></svg>进入书房</button></section></div>
+<header><button id="home" aria-label="返回首页"><strong>LXT</strong><span>DIGITAL SPACE</span></button>
+<div class="tools"><button id="catalog" title="藏书目录"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>藏书目录</button>
+<button id="full" class="round" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
+<div id="hud" hidden>
+<div id="markers"></div><div id="stick"><span></span></div>
+<div id="dock"><button id="shelf">到书架</button><button id="sit">坐下</button><button id="help">操作指南</button></div></div>
+<button id="guide" class="lower"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5 17 7l-2.5 7.5L7 17zM9.5 9.5l5 5"/></svg>漫游指南</button>
+<dialog id="modal"><button class="round" id="close" aria-label="关闭">×</button><div id="page"></div></dialog>
+<div id="status" role="status"></div>
+<script type="module" src="app.js"></script></body></html>
