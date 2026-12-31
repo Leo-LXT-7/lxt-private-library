@@ -14,6 +14,6 @@ export const label=['The Republic','Les Misérables','Meditations','Walden','Pri
 export const source=i=>'<p class="note">封面按本书房统一版式重绘，不是原版影印。正文取自公版语料，与通行版本可能有出入。</p><a target="_blank" rel="noopener" href="'+bodies[i]+'">查看正文来源 ↗</a>'
 export const file=i=>'covers/'+i+'.webp'
 export function jacket(i,alt=''){
-  return '<span class="jacket j'+i+'"><img src="'+file(i)+'" alt="'+alt+'" decoding="async"></span>'
+  return '<span class="jacket j'+i+'"><img src="'+file(i)+'" alt="'+alt+'" decoding="async" onerror="this.parentNode.classList.add(\'noimg\')"></span>'
 }
 export const frame=()=>[0,0,1,1]
