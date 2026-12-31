@@ -1,4 +1,4 @@
-import {file,frame} from './jackets.js'
+import {file,ratio as jacketRatio} from './jackets.js?v=01c10b'
 import * as T from './three.js'
 export async function build(host){
  const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})
@@ -110,12 +110,10 @@ export async function build(host){
   img.src=file(i)
   await img.decode()
   const c=document.createElement('canvas')
-  const ratio=[2/3,2/3,2/3,2/3,2/3,.665,.702,.729,.615,.659][i]
+  const ratio=jacketRatio(i)
   c.height=720;c.width=Math.round(720*ratio)
   const ctx=c.getContext('2d')
-  const [x,y,w,h]=frame(i),W=img.naturalWidth,H=img.naturalHeight
-  if(i<5)ctx.drawImage(img,0,0,c.width,c.height)
-  else ctx.drawImage(img,x*W,y*H,w*W,h*H,0,0,c.width,c.height)
+  ctx.drawImage(img,0,0,c.width,c.height)
   const shade=ctx.createLinearGradient(0,0,c.width,0)
   for(const [stop,color] of [[0,'#1a0d0566'],[.016,'#fff7dd36'],[.037,'#190b0540'],[.052,'#0000'],[.985,'#0000'],[1,'#24120342']])shade.addColorStop(stop,color)
   ctx.fillStyle=shade;ctx.fillRect(0,0,c.width,c.height)

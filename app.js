@@ -1,4 +1,4 @@
-import {jacket,label as coverLabel,source} from './jackets.js'
+import {jacket,label as coverLabel,source} from './jackets.js?v=01c10b'
 const el=id=>document.getElementById(id),on=(id,f)=>el(id).onclick=f
 const pick=v=>['zh','en'].includes(v)?v:null
 const saved=(()=>{try{return localStorage.getItem('lxt-books-lang')}catch{}})()
@@ -96,7 +96,7 @@ function catalog(){
 function select(i){
  focus=i;dirty=true
  let m=mark(i)
- show('<small>'+books[i].en.toUpperCase()+'</small><button id="inspect" class="volume" aria-label="'+T.enlarge+'">'+jacket(i,coverLabel[i])+'</button><h2>'+title(i)+'</h2><div class="author">'+by(i)+'</div>'+'<p class="edition">'+edition(i)+'<br>'+count(i)+'</p>'+(m?'<div class="resume">'+T.last+'　'+safe(m.title)+'</div>':'')+'<div class="actions"><button class="primary" id="read">'+(m?T.resume:active&&!seated?T.sitRead:T.start)+'</button><button id="contents">'+T.contents+'</button>'+(i<2?'<button id="note">'+(ZH?'札记':'Reading note')+'</button>':'')+'</div><div class="actions"><button id="list">'+T.list+'</button><button id="source">'+T.edition+'</button></div>','intro')
+ show('<small>'+books[i].en.toUpperCase()+'</small><button id="inspect" class="volume" aria-label="'+T.enlarge+'">'+jacket(i,coverLabel[i])+'</button><h2>'+title(i)+'</h2><div class="author">'+by(i)+'</div>'+'<p class="edition">'+edition(i)+(i===7?(ZH?' · 合订本封面，仅收《大学》':' · Combined cover, The Great Learning only'):'')+'<br>'+count(i)+'</p>'+(m?'<div class="resume">'+T.last+'　'+safe(m.title)+'</div>':'')+'<div class="actions"><button class="primary" id="read">'+(m?T.resume:active&&!seated?T.sitRead:T.start)+'</button><button id="contents">'+T.contents+'</button>'+(i<2?'<button id="note">'+(ZH?'札记':'Reading note')+'</button>':'')+'</div><div class="actions"><button id="list">'+T.list+'</button><button id="source">'+T.edition+'</button></div>','intro')
  on('inspect',()=>{
   show('<small>'+T.coverKicker+'</small><h2>'+title(i)+'</h2>'+jacket(i,coverLabel[i])+source(i)+'<div class="actions"><button id="back">'+T.back+'</button></div>','enlarged')
   on('back',()=>select(i))
@@ -233,7 +233,7 @@ function home(){active=false;anim=null;reset();el('landing').hidden=false;el('gu
 on('enter',async()=>{
  if(loading)return;loading=true;let b=el('enter'),label=b.innerHTML;b.textContent=T.entering
  try{
- if(!scene){scene=await (await import('./scene.js')).build(el('room'));bind(scene.canvas)}
+ if(!scene){scene=await (await import('./scene.js?v=01c10b')).build(el('room'));bind(scene.canvas)}
  active=true;p={...start};dirty=true;el('landing').hidden=true;el('hud').hidden=false;el('reentry').hidden=false;b.blur();frame(performance.now())
  }catch(err){console.error(err);home();show('<h2>'+T.webgl+'</h2><p>'+T.webglBody+'</p><button id="fallback" class="primary">'+T.catalog+'</button>','fallback');on('fallback',catalog)}
  finally{loading=false;b.innerHTML=label}
