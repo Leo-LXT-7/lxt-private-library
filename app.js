@@ -323,7 +323,7 @@ function home(){walkingPoint=null;shelfView=null;active=false;anim=null;reset();
 on('enter',async()=>{
  if(loading)return;loading=true;let b=el('enter'),label=b.innerHTML;b.textContent=T.entering
  try{
- if(!scene){const m=await import('./scene.js?v=4');plates=m.plates;scene=await m.build(el('room'));bind(scene.canvas)}
+ if(!scene){const m=await import('./scene.js?v=5');plates=m.plates;scene=await m.build(el('room'));bind(scene.canvas)}
  active=true;p={...start};dirty=true;el('landing').hidden=true;el('hud').hidden=false;el('reentry').hidden=false;b.blur();frame(performance.now())
  }catch(err){console.error(err);home();show('<h2>'+T.webgl+'</h2><p>'+T.webglBody+'</p><button id="fallback" class="primary">'+T.catalog+'</button>','fallback');on('fallback',catalog)}
  finally{loading=false;b.innerHTML=label}

@@ -1,4 +1,5 @@
-import {furnish} from './atelier.js?v=4'
+import {furnish} from './atelier.js?v=45'
+import {loadGLB} from './glb.js'
 import * as T from './three.js'
 import {books as LIB, themes} from './library.js'
 import {file as jfile} from './jackets.js?v=ed1'
@@ -32,6 +33,13 @@ export async function build(host){
  S.background=new T.Color(0x0c0805)
  const [atlas,garden,scroll,oilTex]=await Promise.all(['atlas.webp','assets/garden.webp','assets/scroll.webp','assets/art.webp'].map(x=>loader.loadAsync(x)))
  for(const t of [atlas,garden,scroll,oilTex]){t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}
+ // ---- V4.1 soft furnishings: CC0 drapery PBR set + Smithsonian porcelain scan
+ const drapeSet=(new URLSearchParams(location.search).get('drape')||'velvet')==='linen'?'linen':'velvet'
+ const [dDiff,dNor,dRough]=await Promise.all(['diff','nor','rough'].map(x=>loader.loadAsync('assets/drape-'+drapeSet+'-'+x+'.webp')))
+ dDiff.colorSpace=T.SRGBColorSpace
+ for(const t of [dDiff,dNor,dRough]){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}
+ let vaseModel=null
+ try{vaseModel=await loadGLB(T,'assets/porcelain-vase.glb')}catch(e){console.warn('Porcelain scan unavailable',e)}
 
  // ---- environment capture: a small warm interior with a bright window on one side
  const env=(()=>{
@@ -478,7 +486,11 @@ export async function build(host){
  lampSpot.position.set(lx,1.157,lz+.085);lampSpot.target.position.set(1.13,.84,-.23);S.add(lampSpot,lampSpot.target)
  rod(bronze,lx+.119,1.094,lz+.1,.0014,.152)
  oval(bronze,lx+.119,1.016,lz+.1,.006,.013,.006)
- furnish({T,S,box,rod,oval,std,brass,trim,walnut,ebony,turn,deskShadow,low,atlas})
+ furnish({T,S,box,rod,oval,std,brass,trim,walnut,ebony,turn,deskShadow,low,atlas,
+  drape:drapeSet==='linen'
+   ?{diff:dDiff,nor:dNor,rough:dRough,tint:0x8b7a63,norm:1.0,sheen:.35,sheenColor:0xd8cbb2,sheenRough:.72}
+   :{diff:dDiff,nor:dNor,rough:dRough,tint:0x555a44,norm:1.15,sheen:1,sheenColor:0xa9ad96,sheenRough:.55},
+  vase:vaseModel})
  // Reading chair. Local front faces -Z. Measurements in metres.
  {
   const chair=new T.Group()
