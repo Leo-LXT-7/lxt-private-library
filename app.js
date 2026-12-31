@@ -41,7 +41,7 @@ function catalog(){
 function select(i){
  focus=i;dirty=true
  let [t,a,en,c,v,n]=books[i],m=mark(i)
- show('<small>'+en.toUpperCase()+'</small><button id="inspect" class="volume" aria-label="放大封面">'+jacket(i,coverLabel[i])+'</button><h2>'+t+'</h2><div class="author">'+a+'</div>'+([0,5,7,8].includes(i)?'<div class="caption">封面选自 '+coverLabel[i]+'</div>':'')+'<p class="edition">'+v+'<br>'+n+'</p>'+(m?'<div class="resume">上次读到　'+safe(m.title)+'</div>':'')+'<div class="actions"><button class="primary" id="read">'+(m?'继续阅读':active&&!seated?'坐下阅读':'开始阅读')+'</button><button id="contents">篇章目录</button>'+(i<2?'<button id="note">札记</button>':'')+'</div><div class="actions"><button id="list">全部藏书</button><button id="source">版本来源</button></div>','intro')
+ show('<small>'+en.toUpperCase()+'</small><button id="inspect" class="volume" aria-label="放大封面">'+jacket(i,coverLabel[i])+'</button><h2>'+t+'</h2><div class="author">'+a+'</div>'+'<p class="edition">'+v+'<br>'+n+'</p>'+(m?'<div class="resume">上次读到　'+safe(m.title)+'</div>':'')+'<div class="actions"><button class="primary" id="read">'+(m?'继续阅读':active&&!seated?'坐下阅读':'开始阅读')+'</button><button id="contents">篇章目录</button>'+(i<2?'<button id="note">札记</button>':'')+'</div><div class="actions"><button id="list">全部藏书</button><button id="source">版本来源</button></div>','intro')
  on('inspect',()=>{
   show('<small>BOOK COVER</small><h2>'+t+'</h2>'+jacket(i,coverLabel[i])+source(i)+'<div class="actions"><button id="back">返回本书</button></div>','enlarged')
   on('back',()=>select(i))
