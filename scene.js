@@ -246,12 +246,13 @@ export async function build(host){
    part(trim,0,.72+j*.335,.205,1.6,.036,.13)
    part(contactMat,0,.72+j*.335-.026,.20,1.59,.006,.124,false)
   }
-  // painted cream panelling below the shelves, walnut stiles — breaks the all-brown wall
+  // Inset walnut cabinet doors
   for(const a of [-1,1]){
    part(trim,a*.798,1.85,.238,.108,3.7,.155)
-   part(cream,a*.394,.40,.222,.74,.64,.09)
-   part(trim,a*.394,.40,.272,.66,.54,.028)
-   part(creamDeep,a*.394,.40,.292,.60,.48,.022)
+   part(walnut,a*.394,.40,.222,.74,.64,.09)
+   part(ebony,a*.394,.40,.272,.66,.54,.028)
+   part(wood,a*.394,.40,.292,.633,.515,.022)
+   oval(brass,x+a*.117*c+.329*s,.55,z-a*.117*s+.329*c,.022,.022,.022)
    part(walnut,a*.394,.75,.30,.68,.06,.028)
   }
   for(const y of [.1,3.44,3.57])part(walnut,0,y,.22,1.65,.087,.28)
@@ -312,7 +313,7 @@ export async function build(host){
  for(const a of [-1,1]){
   const x=X+a*.83
   box(wood,x,.36,Z,.49,.66,.86);box(ebony,x,.08,Z,.53,.12,.92)
-  for(const y of [.23,.435,.64]){box(trim,x,y,Z+.441,.444,.184,.052);box(wood,x,y,Z+.47,.38,.138,.018);oval(gold,x,y,Z+.50,.062,.016,.026)}
+  for(const y of [.23,.435,.64]){box(trim,x,y,Z+.441,.444,.184,.052);box(wood,x,y,Z+.47,.38,.138,.018);oval(gold,x,y,Z+.50,.012,.011,.021)}
  }
  box(greenLeather,X,.849,Z,.88,.012,.56)
  for(const a of [-1,1]){box(gold,X+a*.418,.857,Z,.010,.002,.53,false);box(gold,X,.857,Z+a*.256,.82,.002,.009,false)}
@@ -350,13 +351,21 @@ export async function build(host){
  const edgeMat=std(0xffffff,{map:edgeTex,roughness:.95,envMapIntensity:.2})
  for(const a of [-1,1]){
   const g=new T.Group()
-  g.position.set(X+a*.148,.866,Z+.14);g.rotation.z=a*.07
+  g.position.set(X+a*.145,.87,Z+.14);g.rotation.z=a*.07
   const top=a<0?pageMatL:pageMatR
-  const blk=new T.Mesh(new T.BoxGeometry(.288,.030,.372),[edgeMat,edgeMat,top,paper,edgeMat,edgeMat])
+  const blk=new T.Mesh(new T.BoxGeometry(.288,.030,.372,24,1,1),[edgeMat,edgeMat,top,paper,edgeMat,edgeMat])
+  const vertices=blk.geometry.attributes.position
+  for(let i=0;i<vertices.count;i++){
+   const u=.5+a*vertices.getX(i)/.288
+   const lift=vertices.getY(i)>0?.027*Math.sin(Math.PI*Math.pow(u,.62))-.014*u:.010*(1-u)
+   vertices.setY(i,vertices.getY(i)+lift)
+  }
+  blk.geometry.computeVertexNormals()
   blk.castShadow=true;blk.receiveShadow=true;g.add(blk)
   S.add(g)
  }
  box(ebony,X,.852,Z+.14,.604,.008,.40)
+ box(std(0x7d1820),X+.012,.859,Z+.367,.021,.001,.071,false)
  // loose correspondence on the blotter: a few real sheets and an opened letter, so the desk looks lived in
  const sheetMat=std(0xd8c8a8,{roughness:.95,envMapIntensity:.12})
  for(const [dx,dz,rz,w,d] of [[-.34,.20,.07,.21,.28],[-.30,.15,-.04,.21,.28],[-.36,.26,.14,.19,.26]]){
@@ -365,25 +374,98 @@ export async function build(host){
  const letter=box(sheetMat,X+.40,.8755,Z-.13,.20,.0014,.24,false);letter.rotation.y=-.22
  box(leather,X+.40,.867,Z-.13,.215,.006,.255,false).rotation.y=-.22
  const pen=new T.Mesh(new T.CylinderGeometry(.004,.008,.15,10),std(0x1a1816,{roughness:.22,metalness:.55}))
- pen.position.set(X+.60,.858,Z+.04);pen.rotation.set(0,.6,Math.PI/2);pen.castShadow=true;S.add(pen)
+ pen.position.set(X+.60,.851,Z+.04);pen.rotation.set(0,.6,Math.PI/2);pen.castShadow=true;S.add(pen)
 
- // ---- P1-01A banker's lamp, set back on the desk so it frames the seat view
- const lx=1.58,lz=-.66
- oval(brassDark,lx,.858,lz,.115,.02,.115)
- oval(brass,lx,.872,lz,.088,.008,.088)
- rod(brass,lx,1.005,lz,.013,.27)
- oval(brass,lx,1.145,lz,.023,.023,.023)
- rod(brass,lx,1.145,lz+.085,.010,.17).rotation.x=Math.PI/2
- const shadeMat=std(0x1c6339,{roughness:.16,metalness:.05,transparent:true,opacity:.92,side:T.DoubleSide,envMapIntensity:1.0,emissive:0x0b3320,emissiveIntensity:.3})
- const shade=new T.Mesh(new T.CylinderGeometry(.062,.074,.30,28,1,false,-Math.PI/2,Math.PI),shadeMat)
- shade.position.set(lx,1.245,lz+.085);shade.rotation.z=Math.PI/2;S.add(shade)
- const bulb=new T.Mesh(new T.SphereGeometry(.024,12,10),new T.MeshBasicMaterial({color:0xfff2d6}))
- bulb.position.set(lx,1.225,lz+.085);S.add(bulb)
- glow(lx,1.19,lz+.085,.80,1.8,0xffddb0)
- const lampSpot=new T.SpotLight(0xffe3ba,3.2,2.6,.95,.85,1.6)
- lampSpot.position.set(lx,1.205,lz+.085);lampSpot.target.position.set(1.13,.84,-.23);S.add(lampSpot,lampSpot.target)
- for(let i=0;i<4;i++)oval(brass,lx+.115,1.16-i*.017,lz+.085,.005,.005,.005)
-
+ // Desk collection · LXT Digital Space, Li River and stage portraits
+ const bronze=std(0xb18a51,{metalness:.86,roughness:.32})
+ const rosewood=std(0x3a1b11,{roughness:.34})
+ const mount=std(0xf1e4cb,{roughness:.95})
+ const topY=.844
+ // A closed profile swept around mitred corners, dimensions in metres.
+ function moulding(parent,w,h,profile,mat){
+  const pos=[],idx=[]
+  for(const [i,[s,z]] of profile.entries()){
+   for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]) pos.push(u*(w/2-s),v*(h/2-s),z)
+   if(i)for(let j=0;j<4;j++){
+    const a=4*i-4+j,b=4*i-4+(j+1)%4
+    idx.push(a,b,b+4,a,b+4,a+4)
+   }
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx)
+  const rim=new T.Mesh(geo.toNonIndexed(),mat);rim.geometry.computeVertexNormals()
+  rim.castShadow=rim.receiveShadow=true;parent.add(rim);geo.dispose()
+ }
+ const ao=document.createElement('canvas');ao.width=ao.height=128
+ const ac=ao.getContext('2d'),ag=ac.createRadialGradient(64,64,0,64,64,64)
+ ag.addColorStop(0,'#190a04dd');ag.addColorStop(.5,'#190a0480');ag.addColorStop(1,'#190a0400')
+ ac.fillStyle=ag;ac.fillRect(0,0,128,128)
+ const contact=new T.MeshBasicMaterial({map:new T.CanvasTexture(ao),transparent:true,depthWrite:false})
+ function deskShadow(x,z,w,h,yaw){
+  const o=new T.Mesh(new T.PlaneGeometry(w,h),contact)
+  o.rotation.set(-Math.PI/2,yaw,0,'YXZ');o.position.set(x,topY+.0006,z);S.add(o)
+ }
+ async function photo(name,x,z,w,yaw,large){
+  const t=await loader.loadAsync('assets/'+name+'.webp')
+  t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
+  const h=w*t.image.height/t.image.width,W=w+.064,H=h+.064
+  const g=new T.Group(),tilt=.145
+  g.rotation.set(-tilt,yaw,0,'YXZ')
+  g.position.set(x,topY+H/2*Math.cos(tilt)+.002,z);S.add(g)
+  const part=(mat,a,b,d,y,depth)=>{const o=box(mat,0,y,depth,a,b,d);g.add(o);return o}
+  part(rosewood,W-.002,H-.002,.014,0,-.007)
+  part(mount,W-.024,H-.024,.002,0,.001)
+  moulding(g,W,H,[[0,-.014],[0,.006],[.002,.009],[.004,.01],[.006,.009],[.009,.005],[.013,.005],[.014,.002]],large?rosewood:bronze)
+  moulding(g,W,H,[[.009,.005],[.010,.007],[.012,.007],[.013,.005]],large?bronze:rosewood)
+  moulding(g,W,H,[[.030,.002],[.031,.003],[.032,.002]],bronze)
+  const print=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,toneMapped:false,color:0xede4d8}))
+  print.position.z=.0023;g.add(print)
+  const leg=part(rosewood,W*.24,H*.60,.009,-H*.202,-H*.189)
+  leg.rotation.x=.57
+  part(bronze,W*.24,.014,.006,H*.04,-.017)
+  deskShadow(x,z,W*1.55,.155,yaw)
+ }
+ await Promise.all([photo('portrait-main',.236,-.566,.203,.71,true),photo('life-guitar',.548,-.68,.222,.53,false)]).catch(e=>console.warn('Photo unavailable',e))
+ // Routed walnut edge and brass stringing
+ box(rosewood,X,.772,Z,2.34,.026,1.073)
+ box(bronze,X,.789,Z,2.329,.003,1.058)
+ box(ebony,X,.748,Z,2.306,.010,1.045)
+ for(const a of [-1,1]){
+  const x=X+a*.83
+  for(const y of [.23,.435,.64]){
+   const plate=rod(bronze,x,y,Z+.486,.032,.009);plate.rotation.x=Math.PI/2
+   const pull=new T.Mesh(new T.TorusGeometry(.038,.004,8,32),bronze)
+   pull.position.set(x,y-.031,Z+.516);pull.rotation.x=.17;S.add(pull)
+  }
+ }
+ // Turned bronze foot, split yoke and a blown green glass shade
+ const lx=1.50,lz=-.72
+ deskShadow(lx,lz,.42,.4,0)
+ function turn(mat,profile,x,y,z){
+  const o=new T.Mesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),40),mat)
+  o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;S.add(o)
+ }
+ turn(bronze,[[.11,0],[.114,.004],[.114,.011],[.108,.015],[.105,.016],[.103,.021],[.085,.026],[.054,.03],[.036,.039],[.034,.044],[.022,.046],[.018,.057],[.021,.062],[.016,.071],[.011,.08],[.011,.242],[.017,.249],[.017,.255],[.009,.265],[0,.265]],lx,topY,lz)
+ const tube=(points,r,mat)=>{
+  const path=new T.CatmullRomCurve3(points.map(([x,y,z])=>new T.Vector3(lx+x,y,lz+z)))
+  const o=new T.Mesh(new T.TubeGeometry(path,28,r,10,false),mat);o.castShadow=true;S.add(o)
+ }
+ for(const a of [-1,1]){
+  tube([[0,1.09,0],[a*.062,1.11,0],[a*.148,1.14,.028],[a*.173,1.192,.075],[a*.173,1.222,.082]],.006,bronze)
+  rod(brass,lx+a*.165,1.222,lz+.082,.014,.038).rotation.z=Math.PI/2
+ }
+ const shadeMat=std(0x074730,{roughness:.2,side:T.DoubleSide,envMapIntensity:1.25,emissive:0x03502b,emissiveIntensity:.38})
+ const lampCurve=new T.Shape()
+ lampCurve.moveTo(-.094,-.044);lampCurve.bezierCurveTo(-.089,.114,.089,.114,.094,-.044);lampCurve.lineTo(-.094,-.044)
+ const shade=new T.Mesh(new T.ExtrudeGeometry(lampCurve,{depth:.276,bevelThickness:.014,bevelSize:.009,bevelSegments:6,curveSegments:26}),shadeMat)
+ shade.rotation.y=Math.PI/2;shade.position.set(lx-.138,1.222,lz+.082);S.add(shade)
+ const diffuser=box(new T.MeshBasicMaterial({color:0xffe9b4}),lx,1.168,lz+.082,.28,.003,.185,false)
+ for(const a of [-1,1])box(bronze,lx,1.169,lz+.082+a*.101,.28,.003,.003)
+ glow(lx,1.147,lz+.085,.14,1.34,0xffddb0)
+ const lampSpot=new T.SpotLight(0xffe3ba,1.32,2.6,1.06,.88,1.6)
+ lampSpot.position.set(lx,1.157,lz+.085);lampSpot.target.position.set(1.13,.84,-.23);S.add(lampSpot,lampSpot.target)
+ rod(bronze,lx+.119,1.094,lz+.1,.0014,.152)
+ oval(bronze,lx+.119,1.016,lz+.1,.006,.013,.006)
  // ---- leather club chair
  const cx=1.86,cz=1.34
  for(const a of [-1,1]){

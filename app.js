@@ -82,7 +82,7 @@ const jacket=i=>'<span class="jacket" style="aspect-ratio:'+coverRatio(i)+'"><im
 const official=i=>book(i).link||''
 const lookup=i=>'https://openlibrary.org/search?q='+encodeURIComponent(book(i).en)
 
-const modal=el('modal'),page=el('page'),start={x:-.66,y:1.58,z:2.10,yaw:-.22,pitch:-.113},seat={x:1.79,y:1.15,z:.82,yaw:.60,pitch:-.10}
+const modal=el('modal'),page=el('page'),start={x:-.66,y:1.58,z:2.10,yaw:-.22,pitch:-.113},seat={x:1.53,y:1.245,z:.63,get yaw(){return innerWidth<innerHeight?.636:.493},pitch:-.245}
 let p={...start},scene,active=false,seated=false,previous,focus=-1,keys={},joy=[0,0],anim=null,dirty=true,mode='',last=0,timer,loading=false,drag,idle
 function say(t){el('status').textContent=t;clearTimeout(timer);timer=setTimeout(()=>el('status').textContent='',3000)}
 function show(html,m){request++;keys={};joy=[0,0];mode=m;modal.className=m;page.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;el('close').focus({preventScroll:true})}
@@ -313,7 +313,7 @@ function home(){active=false;anim=null;reset();el('landing').hidden=false;el('gu
 on('enter',async()=>{
  if(loading)return;loading=true;let b=el('enter'),label=b.innerHTML;b.textContent=T.entering
  try{
- if(!scene){const m=await import('./scene.js');plates=m.plates;scene=await m.build(el('room'));bind(scene.canvas)}
+ if(!scene){const m=await import('./scene.js?v=atelier1');plates=m.plates;scene=await m.build(el('room'));bind(scene.canvas)}
  active=true;p={...start};dirty=true;el('landing').hidden=true;el('hud').hidden=false;el('reentry').hidden=false;b.blur();frame(performance.now())
  }catch(err){console.error(err);home();show('<h2>'+T.webgl+'</h2><p>'+T.webglBody+'</p><button id="fallback" class="primary">'+T.catalog+'</button>','fallback');on('fallback',catalog)}
  finally{loading=false;b.innerHTML=label}
