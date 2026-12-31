@@ -1,7 +1,7 @@
 import * as T from './three.js'
 import {books as LIB, themes} from './library.js'
-import {file as jfile} from './jackets.js?v=v3'
-const coverSrc=id=>id<10?jfile(id):'covers/'+id+'.webp'
+import {file as jfile} from './jackets.js?v=ed1'
+const coverSrc=jfile
 
 const SHELVES=[
  {t:'philosophy',x:-2.46,z:-2.82,rot:0},
