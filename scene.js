@@ -1,5 +1,7 @@
 import * as T from './three.js'
 import {books as LIB, themes} from './library.js'
+import {file as jfile} from './jackets.js?v=v2'
+const coverSrc=id=>id<10?jfile(id):'covers/'+id+'.webp'
 
 const SHELVES=[
  {t:'philosophy',x:-2.46,z:-2.82,rot:0},
@@ -157,7 +159,7 @@ export async function build(host){
  }
  async function displayBook(b){
   let bmp=null
-  try{const r=await fetch('covers/'+b.id+'.webp');bmp=await createImageBitmap(await r.blob())}catch{}
+  try{const r=await fetch(coverSrc(b.id));bmp=await createImageBitmap(await r.blob())}catch{}
   const ratio=bmp?bmp.width/bmp.height:2/3
   const c=document.createElement('canvas')
   c.height=720;c.width=Math.round(720*ratio)

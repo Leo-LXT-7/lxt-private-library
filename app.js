@@ -1,4 +1,5 @@
 import {books,themes} from './library.js'
+import {file as jfile,ratio as jratio,source as jsource,label as jlabel} from './jackets.js?v=v2'
 const el=id=>document.getElementById(id),on=(id,f)=>el(id).onclick=f
 const pick=v=>['zh','en'].includes(v)?v:null
 const saved=(()=>{try{return localStorage.getItem('lxt-books-lang')}catch{}})()
@@ -25,7 +26,7 @@ const T=ZH?{
  stFull:'全文可读',stOfficial:'官方阅读',stIntro:'书籍介绍',
  official:'前往官方阅读 ↗',lookup:'在 Open Library 查看版本 ↗',
  noText:'这一本暂时没有可合法公开的全文。可以先读简介，或去官方入口看试读。',
- coverNote:'封面说明：本版封面按这间书房的统一装帧重新绘制，不是真实出版物封面。',
+ coverNote:'封面说明：新增二十六册按这间书房的统一装帧绘制，不是真实出版物封面；前十册为经你确认的选样版本，来源见封面页。',
  bodyNote:'正文取自公版语料，保留原文，重排段落与目录，与通行版本可能有出入。',
  guideTitle:'操作指南',
  guide:['拖动画面环顾四周。点击地面向前走，手机也可以拖动左下角摇杆。','电脑使用 W A S D 移动，方向键转头。按 E 靠近书架或打开藏书，按空格坐下或起身。','点击书架上的封面选书，点击黄铜铭牌走近那个书架。也可从藏书目录选书。按 Esc 关闭阅读或返回入口。'],
@@ -49,7 +50,7 @@ const T=ZH?{
  stFull:'Full text',stOfficial:'Official',stIntro:'About the book',
  official:'Read at the official site ↗',lookup:'Check editions on Open Library ↗',
  noText:'There is no full text we can publish for this one yet. The introduction is here, and the official link may offer a sample.',
- coverNote:'Note on the cover: this jacket is drawn in the study’s own house style. It is not a reproduction of a published cover.',
+ coverNote:'Note on covers: the twenty-six new titles are drawn in the study’s own house style, not reproductions of published covers; the first ten follow the editions chosen by the owner, sourced on the cover page.',
  bodyNote:'Public-domain text, kept as published, with paragraphs and contents re-set. It may differ from current editions.',
  guideTitle:'Controls',
  guide:['Drag to look around. Click the floor to walk forward; on a phone, drag the joystick in the bottom-left corner.','On a desktop, use W A S D to move and the arrow keys to look. Press E to approach a shelf or open the collection, and Space to sit down or stand up.','Click a cover on the shelf to pick a book; click a brass plaque to walk to that shelf. Or open All books. Press Esc to close the reader or return to the entrance.'],
@@ -74,8 +75,10 @@ const theme=i=>themes.find(t=>t.id===book(i).theme)
 const tname=t=>ZH?t.zh:t.en
 const status=i=>book(i).status
 const stLabel=s=>s==='full'?T.stFull:s==='official'?T.stOfficial:T.stIntro
-const jacket=i=>'<span class="jacket" style="aspect-ratio:'+(RATIO[i]||2/3)+'"><img src="covers/'+i+'.webp" alt="" decoding="async" onerror="this.parentNode.classList.add(\'noimg\')"></span>'
-const RATIO={5:.665,6:.702,7:.729,8:.615,9:.659}
+const cover=i=>i<10?jfile(i):'covers/'+i+'.webp'
+const coverRatio=i=>i<10?jratio(i):2/3
+const alt=i=>ZH?book(i).zh:book(i).en
+const jacket=i=>'<span class="jacket" style="aspect-ratio:'+coverRatio(i)+'"><img src="'+cover(i)+'" alt="'+safe(alt(i))+'" decoding="async" onerror="this.parentNode.classList.add(\'noimg\')"></span>'
 const official=i=>book(i).link||''
 const lookup=i=>'https://openlibrary.org/search?q='+encodeURIComponent(book(i).en)
 
@@ -137,7 +140,7 @@ function select(i){
   +'<div class="actions">'+main+(s==='full'?'<button id="contents">'+T.contents+'</button>':'')+'</div>'
   +'<div class="actions"><button id="list">'+T.list+'</button><button id="source">'+T.edition+'</button>'+(volumes.some(v=>v.i===i)?'<button id="note">'+(ZH?'私人札记':'Reading note')+'</button>':'')+'</div>','intro')
  on('inspect',()=>{
-  show('<small>'+T.coverKicker+'</small><h2>'+title(i)+'</h2>'+jacket(i)+'<p class="note">'+T.coverNote+'</p><div class="actions"><button id="back">'+T.back+'</button></div>','enlarged')
+  show('<small>'+T.coverKicker+'</small><h2>'+title(i)+'</h2>'+jacket(i)+(i<10?jsource(i):'<p class="note">'+T.coverNote+'</p>')+'<div class="actions"><button id="back">'+T.back+'</button></div>','enlarged')
   on('back',()=>select(i))
  })
  on('list',catalog)
@@ -150,7 +153,7 @@ function select(i){
   show('<small>'+T.editionKicker+'</small><h2>'+title(i)+'</h2>'
    +'<p>'+by(i)+'　·　'+edition(i)+'</p>'
    +'<p>'+count(i)+'</p>'
-   +'<p class="note">'+T.coverNote+'</p>'
+   +(i<10?jsource(i):'<p class="note">'+T.coverNote+'</p>')
    +(s==='full'?'<p class="note">'+T.bodyNote+'</p>':'')
    +extra
    +'<div class="actions"><button id="back">'+T.back+'</button></div>','source')
