@@ -23,7 +23,7 @@ export async function build(host){
  const renderer=new T.WebGLRenderer({antialias:!low,powerPreference:'high-performance'})
  renderer.outputColorSpace=T.SRGBColorSpace
  renderer.toneMapping=T.ACESFilmicToneMapping
- renderer.toneMappingExposure=1.08
+ renderer.toneMappingExposure=1.22
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap
  renderer.shadowMap.autoUpdate=false
@@ -37,10 +37,10 @@ export async function build(host){
   const c=document.createElement('canvas');c.width=512;c.height=256
   const x=c.getContext('2d')
   const g=x.createLinearGradient(0,0,0,256)
-  g.addColorStop(0,'#e6d7bb');g.addColorStop(.40,'#b0a087');g.addColorStop(.58,'#66533f');g.addColorStop(1,'#1d150d')
+  g.addColorStop(0,'#efe6d8');g.addColorStop(.40,'#b6ab9c');g.addColorStop(.58,'#6b5a49');g.addColorStop(1,'#241d16')
   x.fillStyle=g;x.fillRect(0,0,512,256)
   const w=x.createRadialGradient(432,104,8,432,104,180)
-  w.addColorStop(0,'rgba(255,250,236,1)');w.addColorStop(.45,'rgba(255,244,216,.5)');w.addColorStop(1,'rgba(255,238,206,0)')
+  w.addColorStop(0,'rgba(255,251,242,1)');w.addColorStop(.45,'rgba(247,244,232,.55)');w.addColorStop(1,'rgba(255,242,216,0)')
   x.fillStyle=w;x.fillRect(0,0,512,256)
   const t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.SRGBColorSpace
   const pm=new T.PMREMGenerator(renderer)
@@ -72,21 +72,21 @@ export async function build(host){
   const m=src.clone();m.repeat.set(w,h);m.offset.set(x,1-y-h);m.needsUpdate=true
   return std(color,{map:m,roughness:rough,metalness:metal,envMapIntensity:.8})
  }
- const wood=tex(.51,.01,.48,.48,.58,0,atlas,0xb09580)
+ const wood=tex(.51,.01,.48,.48,.58,0,atlas,0xa08a76)
  const shelf=tex(.003,.003,.492,.49,.84)
- const rug=tex(.003,.505,.492,.49,.92)
- const trim=std(0x5b3420,{roughness:.5})
- const walnut=std(0x4a2a19,{roughness:.54})
- const darkWood=std(0x30190f,{roughness:.56})
- const darkWalnut=std(0x3a2113,{roughness:.5})
- const deskTop=(()=>{const m=atlas.clone();m.repeat.set(.42,.24);m.offset.set(.55,1-.01-.24);m.needsUpdate=true;return std(0x9a7c63,{map:m,roughness:.52,envMapIntensity:.5})})()
- const cream=std(0xdccbaa,{roughness:.94,envMapIntensity:.35})
- const creamDeep=std(0xcdb995,{roughness:.96,envMapIntensity:.25})
+ const rug=tex(.003,.505,.492,.49,.92,0,atlas,0xc0ada0)
+ const trim=tex(.51,.01,.48,.48,.55,0,atlas,0xad947a)
+ const walnut=tex(.51,.01,.48,.48,.62,0,atlas,0x9c8468)
+ const darkWood=std(0x2b1e15,{roughness:.56})
+ const darkWalnut=std(0x33241a,{roughness:.5})
+ const deskTop=(()=>{const m=atlas.clone();m.repeat.set(.42,.24);m.offset.set(.55,1-.01-.24);m.needsUpdate=true;return std(0x9a7c63,{map:m,roughness:.44,envMapIntensity:1.05})})()
+ const cream=std(0xded0b4,{roughness:.94,envMapIntensity:.35})
+ const creamDeep=std(0xc9bda6,{roughness:.96,envMapIntensity:.25})
  const plaster=std(0xffffff,{map:plasterTex,roughness:.97,envMapIntensity:.35})
- const brass=std(0xa37e42,{roughness:.38,metalness:1,envMapIntensity:1.05})
- const brassDark=std(0x8b6a39,{roughness:.44,metalness:1,envMapIntensity:1})
- const gold=std(0xc09a55,{roughness:.36,metalness:1,envMapIntensity:.95})
- const leather=std(0x6a2c18,{roughness:.76,envMapIntensity:.5})
+ const brass=std(0xa8894d,{roughness:.34,metalness:1,envMapIntensity:1.25})
+ const brassDark=std(0x8b6a39,{roughness:.42,metalness:1,envMapIntensity:1.15})
+ const gold=std(0xc09a55,{roughness:.34,metalness:1,envMapIntensity:1.1})
+ const leather=std(0x63301f,{roughness:.76,envMapIntensity:.6})
  const greenLeather=std(0x182820,{roughness:.82,envMapIntensity:.35})
  const ebony=std(0x1c1109,{roughness:.6})
  const paper=std(0xe3d4b4,{roughness:.94,envMapIntensity:.3})
@@ -97,17 +97,17 @@ export async function build(host){
  function rod(m,x,y,z,r,h){return shape(new T.CylinderGeometry(r,r,h,18),m,x,y,z,1,1,1)}
 
  // ---- light rig: one sun through the window, a floor bounce that lifts the ceiling, soft fills
- S.add(new T.HemisphereLight(0xfff4e4,0x4b3826,.72))
- const sun=new T.DirectionalLight(0xfff1d4,3.0)
- sun.position.set(7.6,5.4,2.2);sun.target.position.set(-.6,1.0,-.7)
+ S.add(new T.HemisphereLight(0xdde6f0,0x453f39,.44))
+ const sun=new T.DirectionalLight(0xfff3dc,4.6)
+ sun.position.set(7.2,4.2,3.6);sun.target.position.set(-1.6,.5,-2.4)
  S.add(sun,sun.target);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-5.6,right:5.6,bottom:-5.6,top:5.6,near:.2,far:24})
  const ss=low?1024:2048
  sun.shadow.mapSize.set(ss,ss);sun.shadow.bias=-.00012;sun.shadow.normalBias=.013
- const bounce=new T.DirectionalLight(0xfff7ec,.42)
+ const bounce=new T.DirectionalLight(0xfff6e8,.85)
  bounce.position.set(.4,.4,.6);bounce.target.position.set(0,6,0);S.add(bounce,bounce.target)
- const sideFill=new T.DirectionalLight(0xdfe6ee,.28);sideFill.position.set(-6,3,0);S.add(sideFill)
- const winFill=new T.PointLight(0xe9f1e6,1.1,9);winFill.position.set(3.05,2.25,0);S.add(winFill)
+ const sideFill=new T.DirectionalLight(0xc9d8e8,.34);sideFill.position.set(-6,3,0);S.add(sideFill)
+ const winFill=new T.PointLight(0xe9f1e6,1.2,9);winFill.position.set(3.05,2.25,0);S.add(winFill)
  function glow(x,y,z,v,d=2.2,color=0xffe2bd){const l=new T.PointLight(color,v,d);l.position.set(x,y,z);S.add(l);return l}
 
  // ---- shell
@@ -115,7 +115,7 @@ export async function build(host){
  const plankRows=26
  for(let j=0;j<plankRows;j++){
   const t=atlas.clone();t.repeat.set(.26,.11);t.offset.set(.53+((j*7)%15)*.013,.87-((j*5)%12)*.028);t.needsUpdate=true
-  const pm=std(0xb09580,{map:t,roughness:.62,envMapIntensity:.7})
+  const pm=std(0xb39b84,{map:t,roughness:.62,envMapIntensity:.7})
   box(pm,0,-.018,j*(ROOM.d/plankRows)-ROOM.d/2+ROOM.d/plankRows/2,ROOM.w-.08,.036,ROOM.d/plankRows*.97,false)
  }
  box(darkWood,0,.004,0,4.62,.008,3.82,false)
@@ -379,7 +379,9 @@ export async function build(host){
  shade.position.set(lx,1.245,lz+.085);shade.rotation.z=Math.PI/2;S.add(shade)
  const bulb=new T.Mesh(new T.SphereGeometry(.024,12,10),new T.MeshBasicMaterial({color:0xfff2d6}))
  bulb.position.set(lx,1.225,lz+.085);S.add(bulb)
- glow(lx,1.19,lz+.085,.62,1.6,0xffddb0)
+ glow(lx,1.19,lz+.085,.80,1.8,0xffddb0)
+ const lampSpot=new T.SpotLight(0xffe3ba,3.2,2.6,.95,.85,1.6)
+ lampSpot.position.set(lx,1.205,lz+.085);lampSpot.target.position.set(1.13,.84,-.23);S.add(lampSpot,lampSpot.target)
  for(let i=0;i<4;i++)oval(brass,lx+.115,1.16-i*.017,lz+.085,.005,.005,.005)
 
  // ---- leather club chair
