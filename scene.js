@@ -1,3 +1,4 @@
+import {furnish} from './atelier.js?v=4'
 import * as T from './three.js'
 import {books as LIB, themes} from './library.js'
 import {file as jfile} from './jackets.js?v=ed1'
@@ -25,7 +26,7 @@ export async function build(host){
  renderer.toneMapping=T.ACESFilmicToneMapping
  renderer.toneMappingExposure=1.22
  renderer.shadowMap.enabled=true
- renderer.shadowMap.type=low?T.PCFShadowMap:T.PCFSoftShadowMap
+ renderer.shadowMap.type=T.PCFShadowMap
  renderer.shadowMap.autoUpdate=false
  const S=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.025,40),loader=new T.TextureLoader()
  S.background=new T.Color(0x0c0805)
@@ -79,7 +80,7 @@ export async function build(host){
  const walnut=tex(.51,.01,.48,.48,.62,0,atlas,0x9c8468)
  const darkWood=std(0x2b1e15,{roughness:.56})
  const darkWalnut=std(0x33241a,{roughness:.5})
- const deskTop=(()=>{const m=atlas.clone();m.repeat.set(.42,.24);m.offset.set(.55,1-.01-.24);m.needsUpdate=true;return std(0x9a7c63,{map:m,roughness:.44,envMapIntensity:1.05})})()
+ const deskTop=(()=>{const m=atlas.clone();m.repeat.set(.42,.24);m.offset.set(.55,1-.01-.24);m.needsUpdate=true;return std(0x97715a,{map:m,roughness:.61,envMapIntensity:.68})})()
  const cream=std(0xded0b4,{roughness:.94,envMapIntensity:.35})
  const creamDeep=std(0xc9bda6,{roughness:.96,envMapIntensity:.25})
  const plaster=std(0xffffff,{map:plasterTex,roughness:.97,envMapIntensity:.35})
@@ -97,13 +98,13 @@ export async function build(host){
  function rod(m,x,y,z,r,h){return shape(new T.CylinderGeometry(r,r,h,18),m,x,y,z,1,1,1)}
 
  // ---- light rig: one sun through the window, a floor bounce that lifts the ceiling, soft fills
- S.add(new T.HemisphereLight(0xdde6f0,0x453f39,.44))
- const sun=new T.DirectionalLight(0xfff3dc,4.6)
+ S.add(new T.HemisphereLight(0xdde6f0,0x655144,.62))
+ const sun=new T.DirectionalLight(0xffeac9,3.35)
  sun.position.set(7.2,4.2,3.6);sun.target.position.set(-1.6,.5,-2.4)
  S.add(sun,sun.target);sun.castShadow=true
  Object.assign(sun.shadow.camera,{left:-5.6,right:5.6,bottom:-5.6,top:5.6,near:.2,far:24})
- const ss=low?1024:2048
- sun.shadow.mapSize.set(ss,ss);sun.shadow.bias=-.00012;sun.shadow.normalBias=.013
+ const ss=low?1024:1536
+ sun.shadow.radius=2.4;sun.shadow.mapSize.set(ss,ss);sun.shadow.bias=-.00012;sun.shadow.normalBias=.013
  const bounce=new T.DirectionalLight(0xfff6e8,.85)
  bounce.position.set(.4,.4,.6);bounce.target.position.set(0,6,0);S.add(bounce,bounce.target)
  const sideFill=new T.DirectionalLight(0xc9d8e8,.34);sideFill.position.set(-6,3,0);S.add(sideFill)
@@ -217,8 +218,8 @@ export async function build(host){
   g.fillStyle=gr;g.fillRect(0,0,8,256)}
  const skyTex=new T.Texture(skyCanvas);skyTex.colorSpace=T.SRGBColorSpace;skyTex.needsUpdate=true
  S.background=skyTex
- const back=new T.Mesh(new T.PlaneGeometry(26,14.6),new T.MeshBasicMaterial({map:gardenSoft,transparent:true,depthWrite:false,color:0xf6f2e6,opacity:.97}))
- back.position.set(6.4,4.0,0);back.rotation.y=-Math.PI/2;S.add(back)
+ const back=new T.Mesh(new T.PlaneGeometry(18,10.1),new T.MeshBasicMaterial({map:gardenSoft,transparent:true,depthWrite:false,color:0xf6f2e6,opacity:.97}))
+ back.position.set(6.4,3.15,0);back.rotation.y=-Math.PI/2;S.add(back)
 
  const contactMat=new T.MeshBasicMaterial({color:0x120a05,transparent:true,opacity:.36})
  let seed=7
@@ -257,7 +258,7 @@ export async function build(host){
   }
   for(const y of [.1,3.44,3.57])part(walnut,0,y,.22,1.65,.087,.28)
  }
- for(const i of [-2.46,-.82,.82,2.46]){bay(i,-2.82,0);bay(i,2.82,Math.PI)}
+ for(const i of [-2.46,-.82,.82,2.46]){bay(i,-2.82,0);if(i!==2.46)bay(i,2.82,Math.PI)}
  for(const z of [-1.65,1.65])bay(-3.21,z,Math.PI/2)
  for(const x of [-2.46,.82,2.46])glow(x,3.05,-2.42,.2,2.0,0xffe9cc)
 
@@ -273,7 +274,7 @@ export async function build(host){
  function pictureLight(x,y,z,nx,nz){
   const arm=rod(brass,x+nx*.10,y+.70,z+nz*.10,.011,.24)
   arm.rotation.set(nz*1.15,0,-nx*1.15)
-  oval(brass,x+nx*.22,y+.66,z+nz*.22,.055,.026,.055)
+  rod(brass,x+nx*.22,y+.66,z+nz*.22,.035,.48).rotation.set(nx*Math.PI/2,0,nz*Math.PI/2)
   glow(x+nx*.22,y+.54,z+nz*.22,.20,1.0)
  }
  function oil(x,y,z,ry){
@@ -281,7 +282,7 @@ export async function build(host){
   for(const [m,inset] of [[darkWood,0],[gold,.026],[trim,.05]]){
    const w=1.70-inset*2,h=1.14-inset*2
    for(const [pw,ph,px,py] of [[w,.05,0,h/2-.025],[w,.05,0,-h/2+.025],[.05,h-.1,w/2-.025,0],[.05,h-.1,-w/2+.025,0]]){
-    const b=new T.Mesh(new T.BoxGeometry(pw,ph,.045),m);b.position.set(px,py,0);b.castShadow=true;b.receiveShadow=true;g.add(b)
+    const b=new T.Mesh(new T.BoxGeometry(pw,ph,.045),m);b.position.set(px,py,inset*.35);b.castShadow=true;b.receiveShadow=true;g.add(b)
    }
   }
   const p=new T.Mesh(new T.PlaneGeometry(1.50,.955),std(0xffffff,{map:oilTex,roughness:.6,envMapIntensity:.4}))
@@ -294,7 +295,7 @@ export async function build(host){
   for(const [m,inset] of [[darkWood,0],[gold,.02],[trim,.04]]){
    const w=.96-inset*2,h=1.56-inset*2
    for(const [pw,ph,px,py] of [[w,.042,0,h/2-.021],[w,.042,0,-h/2+.021],[.042,h-.084,w/2-.021,0],[.042,h-.084,-w/2+.021,0]]){
-    const b=new T.Mesh(new T.BoxGeometry(pw,ph,.04),m);b.position.set(px,py,0);b.castShadow=true;b.receiveShadow=true;g.add(b)
+    const b=new T.Mesh(new T.BoxGeometry(pw,ph,.04),m);b.position.set(px,py,inset*.35);b.castShadow=true;b.receiveShadow=true;g.add(b)
    }
   }
   const p=new T.Mesh(new T.PlaneGeometry(.775,1.395),std(0xf4ecdb,{map:scroll,roughness:.88,envMapIntensity:.25}))
@@ -302,12 +303,18 @@ export async function build(host){
   g.position.set(x,y,z);g.rotation.y=ry;S.add(g)
   pictureLight(x,y,z,Math.sin(ry),Math.cos(ry))
  }
- oil(2.46,2.12,ROOM.d/2-.14,Math.PI)
- inkScroll(-3.05,2.02,0,Math.PI/2)
+ oil(2.46,2.12,2.715,Math.PI)
+ inkScroll(-2.965,2.02,0,Math.PI/2)
 
  // ---- desk
  const X=DESK.x,Z=DESK.z
  box(deskTop,X,.79,Z,2.32,.108,1.05)
+ for(const a of [-1,1]){
+  const rim=rod(brassDark,X,.736,Z+a*.514,.004,2.287)
+  rim.rotation.z=Math.PI/2
+  const bead=rod(trim,X,.744,Z+a*.514,.009,2.29)
+  bead.rotation.z=Math.PI/2
+ }
  box(trim,X,.725,Z,2.24,.055,1)
  box(walnut,X,.63,Z,2.18,.15,.91)
  for(const a of [-1,1]){
@@ -375,6 +382,11 @@ export async function build(host){
  box(leather,X+.40,.867,Z-.13,.215,.006,.255,false).rotation.y=-.22
  const pen=new T.Mesh(new T.CylinderGeometry(.004,.008,.15,10),std(0x1a1816,{roughness:.22,metalness:.55}))
  pen.position.set(X+.60,.851,Z+.04);pen.rotation.set(0,.6,Math.PI/2);pen.castShadow=true;S.add(pen)
+ for(const d of [-.057,.047,.052]){
+  const ring=rod(brass,pen.position.x-d*Math.cos(.6),.851,pen.position.z+d*Math.sin(.6),.0081,.002)
+  ring.rotation.copy(pen.rotation)
+ }
+ box(brass,1.624,.858,-.36,.042,.002,.003).rotation.y=.6
 
  // Desk collection · LXT Digital Space, Li River and stage portraits
  const bronze=std(0xb18a51,{metalness:.86,roughness:.32})
@@ -454,7 +466,7 @@ export async function build(host){
   tube([[0,1.09,0],[a*.062,1.11,0],[a*.148,1.14,.028],[a*.173,1.192,.075],[a*.173,1.222,.082]],.006,bronze)
   rod(brass,lx+a*.165,1.222,lz+.082,.014,.038).rotation.z=Math.PI/2
  }
- const shadeMat=std(0x074730,{roughness:.2,side:T.DoubleSide,envMapIntensity:1.25,emissive:0x03502b,emissiveIntensity:.38})
+ const shadeMat=std(0x02351f,{roughness:.12,side:T.DoubleSide,envMapIntensity:1.25,emissive:0x044023,emissiveIntensity:.21})
  const lampCurve=new T.Shape()
  lampCurve.moveTo(-.094,-.044);lampCurve.bezierCurveTo(-.089,.114,.089,.114,.094,-.044);lampCurve.lineTo(-.094,-.044)
  const shade=new T.Mesh(new T.ExtrudeGeometry(lampCurve,{depth:.276,bevelThickness:.014,bevelSize:.009,bevelSegments:6,curveSegments:26}),shadeMat)
@@ -466,6 +478,7 @@ export async function build(host){
  lampSpot.position.set(lx,1.157,lz+.085);lampSpot.target.position.set(1.13,.84,-.23);S.add(lampSpot,lampSpot.target)
  rod(bronze,lx+.119,1.094,lz+.1,.0014,.152)
  oval(bronze,lx+.119,1.016,lz+.1,.006,.013,.006)
+ furnish({T,S,box,rod,oval,std,brass,trim,walnut,ebony,turn,deskShadow,low,atlas})
  // Reading chair. Local front faces -Z. Measurements in metres.
  {
   const chair=new T.Group()
@@ -699,3 +712,4 @@ export async function build(host){
  }
  }
 }
+

@@ -10,16 +10,16 @@ document.documentElement.lang=ZH?'zh-CN':'en'
 const HOME=ZH?'https://lxt-digital-space.pages.dev/zh/':'https://lxt-digital-space.pages.dev/'
 const T=ZH?{
  kicker:'THE PRIVATE STUDY',title:'私人书房',
- lead:'三十六本书，六个书架。<br>如果你恰好有空，不妨坐一会儿。',
+ lead:'这里收藏着一些塑造我思想的书。<br>如果你恰好有空，不妨坐一会儿。',
  enter:'推门而入',entering:'正在进入…',docTitle:'私人书房 · LXT Digital Space',
  home:'返回个人主页',reentry:'回到入口',all:'藏书目录',full:'全屏',lang:'EN',
- shelf:'走近书架',sit:'坐下',stand:'起身',shelves:'书架',
- catalogKicker:'THE COLLECTION',catalog:'藏书目录',catalogNote:'三十本精选藏书　·　六个主题书架　·　另有六本旧藏',
+ shelf:'走近书架',sit:'入座',stand:'起身',shelves:'书架',
+ catalogKicker:'THE COLLECTION',catalog:'藏书目录',catalogNote:'三十六本藏书，六个主题。',
  private:'LXT 私人札记',search:'查书名、作者或主题',none:'没有找到这本',
  about:'关于这本书',asks:'这本书试图回答什么',why:'为什么在这里',
  contentsKicker:'CONTENTS',contents:'篇章目录',chapterSearch:'查找篇名或序号',noChapter:'未找到该篇章',
  editionKicker:'EDITION',edition:'版本来源',back:'返回本书',list:'全部藏书',collection:'返回藏书目录',
- start:'开始阅读',resume:'继续阅读',sitRead:'坐下阅读',shut:'合上',prev:'上一篇',next:'下一篇',toc:'目录',
+ start:'开始阅读',resume:'继续阅读',sitRead:'入座阅读',shut:'合上',prev:'上一篇',next:'下一篇',toc:'目录',
  h:'j',
  opening:t=>'正在翻开《'+t+'》…',fail:'暂时无法加载正文',retry:'返回本书重试',
  coverKicker:'BOOK COVER',enlarge:'放大封面',last:'上次读到',mark:'续读',
@@ -28,17 +28,17 @@ const T=ZH?{
  noText:'这一本暂时没有可合法公开的全文。可以先读简介，或去官方入口看试读。',
  bodyNote:'正文取自公版语料，保留原文，重排段落与目录，与通行版本可能有出入。',
  guideTitle:'操作指南',
- guide:['拖动画面环顾四周。点击地面向前走，手机也可以拖动左下角摇杆。','电脑使用 W A S D 移动，方向键转头。按 E 靠近书架或打开藏书，按空格坐下或起身。','点击书架上的封面选书，点击黄铜铭牌走近那个书架。也可从藏书目录选书。按 Esc 关闭阅读或返回入口。'],
+ guide:['拖动画面环顾四周。点击地面向前走，手机也可以拖动左下角摇杆。','电脑使用 W A S D 移动，方向键转头。按 E 靠近书架或打开藏书，按空格入座或起身。','点击书架上的封面选书，点击黄铜铭牌走近那个书架。也可从藏书目录选书。按 Esc 关闭阅读或返回入口。'],
  fullFail:'当前浏览器未允许全屏',glLost:'图形资源已释放，可先从藏书目录阅读。',
  webgl:'图形场景未就绪',webglBody:'请使用支持 WebGL 的浏览器重新进入。你也可以直接打开藏书目录。',
  raw:'查看正文来源',theme:'书架'
 }:{
  kicker:'THE PRIVATE STUDY',title:'The Private Study',
- lead:'Thirty-six books, six shelves.<br>Pull up a chair and stay a while.',
+ lead:'Some of the books that shaped how I think.<br>Pull up a chair and stay a while.',
  enter:'Enter the study',entering:'Opening the door…',docTitle:'The Private Study · LXT Digital Space',
  home:'Back to LXT Digital Space',reentry:'Back to the entrance',all:'All books',full:'Fullscreen',lang:'中',
  shelf:'Browse the shelves',sit:'Sit down',stand:'Stand up',shelves:'Shelves',
- catalogKicker:'THE COLLECTION',catalog:'All books',catalogNote:'Thirty chosen books · six themed shelves · six older volumes',
+ catalogKicker:'THE COLLECTION',catalog:'All books',catalogNote:'36 books · 6 themes',
  private:'Notes by LXT',search:'Search by title, author or shelf',none:'Nothing by that name',
  about:'About the book',asks:'What this book asks',why:'Why it is here',
  contentsKicker:'CONTENTS',contents:'Contents',chapterSearch:'Search chapters',noChapter:'No chapter found',
@@ -79,7 +79,7 @@ const jacket=i=>'<span class="jacket" style="aspect-ratio:'+coverRatio(i)+'"><im
 const official=i=>book(i).link||''
 const lookup=i=>'https://openlibrary.org/search?q='+encodeURIComponent(book(i).en)
 
-const modal=el('modal'),page=el('page'),start={x:-.66,y:1.58,z:2.10,yaw:-.22,pitch:-.113},seat={x:1.53,y:1.245,z:.63,get yaw(){return innerWidth<innerHeight?.636:.493},pitch:-.245}
+const modal=el('modal'),page=el('page'),start={get x(){return innerWidth<innerHeight?-2.46:-1.45},y:1.47,z:2.08,get yaw(){return innerWidth<innerHeight?-1.151:-.77},pitch:-.155},seat={x:1.53,y:1.245,z:.63,get yaw(){return innerWidth<innerHeight?.636:.435},pitch:-.245}
 let p={...start},scene,active=false,seated=false,previous,focus=-1,keys={},joy=[0,0],anim=null,dirty=true,mode='',last=0,timer,loading=false,drag,idle
 function say(t){el('status').textContent=t;clearTimeout(timer);timer=setTimeout(()=>el('status').textContent='',3000)}
 function show(html,m){request++;keys={};joy=[0,0];mode=m;modal.className=m;page.innerHTML=html;if(!modal.open)modal.showModal();modal.scrollTop=0;el('close').focus({preventScroll:true})}
@@ -220,6 +220,8 @@ async function read(i,j,ratio=0){
  on('prev',()=>read(i,j-1));on('next',()=>read(i,j+1));on('done',close);on('end',()=>j+1<n?read(i,j+1):catalog())
  }catch{if(k===request)error(i)}
 }
+el('about').textContent=ZH?'关于书房':'About the study'
+on('about',()=>show('<h2>'+el('about').textContent+'</h2><p>'+T.catalogNote+'</p><p>'+(ZH?'点击书架上的黄铜铭牌，走近一排书。选择一本，翻看封面和版本来源。':'Choose a brass plaque to approach a shelf, then a book to see its cover and edition.')+'</p><p>'+el('creditText').innerHTML+'</p>','help'))
 function guide(){if(anim)return;show('<small>'+(ZH?'VISITOR GUIDE':'CONTROLS')+'</small><h2>'+T.guideTitle+'</h2>'+T.guide.map(t=>'<p>'+t+'</p>').join('')+'<div class="actions"><button class="primary" id="ok">'+(ZH?'知道了':'Got it')+'</button></div>','help');on('ok',close)}
 on('guide',guide);on('catalog',catalog)
 on('lang',()=>{const n=ZH?'en':'zh';try{localStorage.setItem('lxt-books-lang',n)}catch{};const u=new URL(location.href);u.searchParams.set('lang',n);location.href=u.href})
@@ -228,8 +230,14 @@ on('reentry',()=>home())
 if(!document.fullscreenEnabled)el('full').style.display='none'
 on('full',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say(T.fullFail)}})
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v))
-function clear(x,z){return x>=-2.57&&x<=3&&z>=-2.1&&z<=2.12&&!(x>-.39&&x<2.36&&z>-1.12&&z<.4)&&!(x>1.03&&x<2.69&&z>.55&&z<2.13)}
-function slide(dx,dz){if(clear(p.x+dx,p.z))p.x+=dx;if(clear(p.x,p.z+dz))p.z+=dz;dirty=true}
+function clear(x,z){return x>=-2.57&&x<=2.75&&z>=-2.1&&z<=2.12&&!(x>-.39&&x<2.36&&z>-1.12&&z<.4)&&!(x>1.03&&x<2.69&&z>.55&&z<2.13)}
+let walkingPoint=null,shelfView=null
+function slide(dx,dz){
+ if(walkingPoint){
+  const exit=walkingPoint;walkingPoint=null;shelfView=null
+  if(!clear(p.x,p.z)){go(exit,null,true);return}
+ }
+ if(clear(p.x+dx,p.z))p.x+=dx;if(clear(p.x,p.z+dz))p.z+=dz;dirty=true}
 function go(to,cb,fade=false){
  let from={...p};from.yaw=to.yaw+Math.atan2(Math.sin(p.yaw-to.yaw),Math.cos(p.yaw-to.yaw))
  anim={began:performance.now(),from,to,cb,fade,t:0,d:matchMedia('(prefers-reduced-motion:reduce)').matches?.01:fade?.52:.92}
@@ -241,12 +249,15 @@ function view(id){
  if(anim)return
  if(seated){seated=false;el('sit').textContent=T.sit}
  const s=plates.find(x=>x.theme===id)||plates[0]
+ if(!walkingPoint&&clear(p.x,p.z))walkingPoint={...p}
+ shelfView=id
  const aspect=innerWidth/innerHeight
- const spread=Math.tan((aspect<1?75:62)*Math.PI/360)
- const back=Math.max(.92,.80/(aspect*spread),.56/spread)
+ const spread=Math.tan((aspect<1?76:60)*Math.PI/360)
+ const back=Math.min(3.6,.39+Math.max(.87/(aspect*spread),.71/spread))
  const front=s.rot===0
- go({x:s.x,y:1.62,z:s.z+(front?back:-back),yaw:front?0:Math.PI,pitch:-.03},null,p.x>-.39||p.z<-1.8)
+ go({x:s.x,y:1.96,z:s.z+(front?back:-back),yaw:front?0:Math.PI,pitch:.028},null,p.x>-.39||p.z<-1.8)
 }
+window.addEventListener('resize',()=>{if(active&&!seated&&shelfView&&!anim)view(shelfView)})
 const nearest=()=>{
  let best=plates[0],d=1e9
  for(const s of plates){const v=Math.hypot(p.x-s.x,p.z-s.z);if(v<d){d=v;best=s}}
@@ -258,7 +269,7 @@ shelfPin.className='pin';shelfPin.textContent=T.shelf;shelfPin.onclick=approach
 el('markers').append(shelfPin)
 function markers(){
  const s=nearest(),pt=scene.project(s.x,2.545,s.z+(s.rot===0?.42:-.42))
- shelfPin.hidden=!!anim||modal.open||Math.hypot(p.x-s.x,p.z-s.z)<1.9||!pt||pt[1]<84||pt[1]>innerHeight-84||pt[0]<12||pt[0]>innerWidth-12
+ shelfPin.hidden=!!walkingPoint||!!anim||modal.open||Math.hypot(p.x-s.x,p.z-s.z)<1.9||!pt||pt[1]<84||pt[1]>innerHeight-84||pt[0]<12||pt[0]>innerWidth-12
  if(!shelfPin.hidden){const half=Math.max(56,shelfPin.offsetWidth/2+10);shelfPin.style.left=clamp(pt[0],half,innerWidth-half)+'px';shelfPin.style.top=pt[1]+'px'}
  el('dock').classList.toggle('near',!seated&&Math.hypot(p.x-1.86,p.z-1.34)<1.55)
  el('dock').classList.toggle('seated',seated)
@@ -294,6 +305,8 @@ function bind(c){
  if(h&&h.t==='book'){select(h.i);return}
  if(h&&h.t==='plate'){view(h.theme);return}
  if(seated||!h||h.t)return
+ if(walkingPoint&&!clear(p.x,p.z)){slide(0,0);return}
+ walkingPoint=null;shelfView=null
  let dx=h.x-p.x,dz=h.z-p.z,n=Math.ceil(Math.hypot(dx,dz)*20);if(n>400)return
  let q={...p};for(let i=0;i<n;i++){if(!clear(q.x+dx/n,q.z+dz/n))break;q.x+=dx/n;q.z+=dz/n}
  if(Math.hypot(q.x-p.x,q.z-p.z)>.04)go(q)
@@ -306,11 +319,11 @@ stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);moveStick(e)}
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))moveStick(e)}
 function reset(){keys={};joy=[0,0];stick.firstChild.style.transform='';drag=null}
 stick.onlostpointercapture=reset;window.onblur=reset
-function home(){active=false;anim=null;reset();el('landing').hidden=false;el('guide').hidden=false;el('hud').hidden=true;el('room').style.opacity=1;el('reentry').hidden=true;focus=-1;seated=false;el('sit').textContent=T.sit}
+function home(){walkingPoint=null;shelfView=null;active=false;anim=null;reset();el('landing').hidden=false;el('guide').hidden=false;el('hud').hidden=true;el('room').style.opacity=1;el('reentry').hidden=true;focus=-1;seated=false;el('sit').textContent=T.sit}
 on('enter',async()=>{
  if(loading)return;loading=true;let b=el('enter'),label=b.innerHTML;b.textContent=T.entering
  try{
- if(!scene){const m=await import('./scene.js?v=ed1');plates=m.plates;scene=await m.build(el('room'));bind(scene.canvas)}
+ if(!scene){const m=await import('./scene.js?v=4');plates=m.plates;scene=await m.build(el('room'));bind(scene.canvas)}
  active=true;p={...start};dirty=true;el('landing').hidden=true;el('hud').hidden=false;el('reentry').hidden=false;b.blur();frame(performance.now())
  }catch(err){console.error(err);home();show('<h2>'+T.webgl+'</h2><p>'+T.webglBody+'</p><button id="fallback" class="primary">'+T.catalog+'</button>','fallback');on('fallback',catalog)}
  finally{loading=false;b.innerHTML=label}
@@ -338,3 +351,4 @@ el('sit').textContent=T.sit
 function wake(){clearTimeout(idle);document.body.classList.remove('quiet');idle=setTimeout(()=>{if(active&&!modal.open&&!drag)document.body.classList.add('quiet')},3600)}
 window.addEventListener('pointerdown',wake,{passive:true});window.addEventListener('keydown',wake)
 wake()
+
