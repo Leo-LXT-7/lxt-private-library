@@ -1,4 +1,4 @@
-import {furnish} from './atelier.js?v=45'
+import {furnish} from './atelier.js?v=46'
 import {loadGLB} from './glb.js'
 import * as T from './three.js'
 import {books as LIB, themes} from './library.js'
