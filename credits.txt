@@ -1,0 +1,52 @@
+LXT Digital Space · Private Study | Field recordings
+
+Ambient excerpts via Blanket
+https://github.com/rafaelmardojai/blanket/blob/88127f234de8471d5593dc482e2f2fddf1981045/SOUNDS_LICENSING.md
+Blanket loop edits by Porrumentzio (birds, city, rain, waves, wind).
+Further changes for LXT: cropped, crossfaded, filtered, level matched, mono MP3.
+
+CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+city — NYC_street leve02l.wav by gezortenplotz
+https://freesound.org/people/gezortenplotz/sounds/44796/
+
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+rain — rain ambience by alex36917
+https://freesound.org/people/alex36917/sounds/524605/
+waves — oceanwavescrushing.wav by Luftrum
+https://freesound.org/people/Luftrum/sounds/48412/
+
+Public Domain
+crickets — Crickets Chirping At Night by Lisa Redfern
+https://soundbible.com/2083-Crickets-Chirping-At-Night.html
+
+CC0 · https://creativecommons.org/publicdomain/zero/1.0/
+birds — WoodThrushinMorningShawneeForestMay272012.wav by kvgarlic
+https://freesound.org/people/kvgarlic/sounds/156826/
+wind — Wind blowing in a field in Texas, USA by felix.blume
+https://freesound.org/people/felix.blume/sounds/217506/
+stream — stream2.wav by gluckose
+https://freesound.org/people/gluckose/sounds/333987/
+
+Additional Freesound recordings (cropped, filtered and level matched, mono MP3)
+
+CC0 · https://creativecommons.org/publicdomain/zero/1.0/
+leaves — breeze.wav by keweldog (crossfaded)
+https://freesound.org/people/keweldog/sounds/181801/
+latch — Satisfying Plastic Handle Unlock by LordForklift
+https://freesound.org/people/LordForklift/sounds/448393/
+
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+open, close — open close small old wooden window sound effect by Garuda1982
+https://freesound.org/people/Garuda1982/sounds/564662/
+
+Poly Haven CC0 1.0 panoramas • https://polyhaven.com/license • https://creativecommons.org/publicdomain/zero/1.0/
+Tone-mapped originals rotated, resized and converted to WebP.
+alps Alps Field Andreas Mischok https://polyhaven.com/a/alps_field
+garden Ninomaru Teien Greg Zaal https://polyhaven.com/a/ninomaru_teien
+lake Radkow Lake Grzegorz Wronkowski https://polyhaven.com/a/radkow_lake
+city Shanghai Bund Greg Zaal https://polyhaven.com/a/shanghai_bund
+town Braustuble Alley Elvis Posa https://polyhaven.com/a/braustuble_alley
+sea Illovo Beach Balcony Greg Zaal https://polyhaven.com/a/illovo_beach_balcony
+lawn Suburban Garden https://polyhaven.com/a/suburban_garden
+Drapery geometry and CC0 velvet maps adapted from LXT Private Library https://github.com/Leo-LXT-7/lxt-private-library
+Three.js r160, MIT — see THREE-LICENSE.txt

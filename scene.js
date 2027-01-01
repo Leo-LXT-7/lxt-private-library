@@ -1,3 +1,4 @@
+import {nature} from './weather.js'
 import {furnish} from './atelier.js?v=indigo1'
 import {loadGLB} from './glb.js'
 import * as T from './three.js'
@@ -35,7 +36,7 @@ export async function build(host,report=()=>{},paint=async()=>{}){
  const setName=new URLSearchParams(location.search).get('drape')==='linen'?'linen':'velvet'
  const drapeSet=setName
  let done=0
- const files=['atlas.webp','assets/garden.webp','assets/scroll.webp','assets/art.webp',...['diff','nor','rough'].map(x=>'assets/drape-'+setName+'-'+x+'.webp'),'assets/portrait-main.webp','assets/life-guitar.webp']
+ const files=['atlas.webp','views/lawn.webp','assets/scroll.webp','assets/art.webp',...['diff','nor','rough'].map(x=>'assets/drape-'+setName+'-'+x+'.webp'),'assets/portrait-main.webp','assets/life-guitar.webp']
  const jobs=files.map((url,i)=>loader.loadAsync(url).catch(e=>{if(i<7)throw e;return null}))
  jobs.push(loadGLB(T,'assets/porcelain-vase.glb').catch(()=>null))
  let resources
@@ -200,56 +201,49 @@ export async function build(host,report=()=>{},paint=async()=>{}){
  const CW=HW-.15
  for(const z of [-WIN.z,WIN.z])box(trim,CW,(WIN.y0+WIN.y1)/2,z,.10,WIN.y1-WIN.y0,.10)
  for(const y of [WIN.y0,WIN.y1])box(trim,CW,y,0,.10,.10,WIN.z*2)
- box(trim,CW-.004,(WIN.y0+WIN.y1)/2,0,.085,WIN.y1-WIN.y0,.07)
+ // Keep the French floor opening, sidelights, transom and brass threshold.
  for(const z of [-.875,.875])box(trim,CW-.004,(WIN.y0+WIN.y1)/2,z,.075,WIN.y1-WIN.y0,.045)
- for(const y of [.65,2.72])box(trim,CW-.004,y,0,.075,.045,WIN.z*2)
- const glass=new T.Mesh(new T.PlaneGeometry(WIN.z*2,WIN.y1-WIN.y0),std(0xd8e6e2,{roughness:.04,transparent:true,opacity:.05,envMapIntensity:.22}))
- glass.position.set(HW-.06,(WIN.y0+WIN.y1)/2,0);glass.rotation.y=-Math.PI/2;S.add(glass)
+ box(trim,CW,2.72,0,.075,.045,WIN.z*2)
+ box(trim,CW,3.04,0,.075,.61,.07)
  box(trim,HW-.16,.022,0,.24,.044,WIN.z*2)
  box(brass,HW-.255,.046,0,.032,.006,WIN.z*2)
+ const glass=new T.MeshBasicMaterial({color:0xb5cedb,transparent:true,opacity:.095,depthWrite:false})
+ const leaves=[],handles=[]
  for(const side of [-1,1]){
-  const z=side*.018
-  box(brass,CW-.052,1.08,z,.012,.15,.026)
-  box(brass,CW-.077,1.08,z,.05,.02,.02)
-  box(brass,CW-.102,1.08,z+side*.06,.024,.021,.14)
- }
- // Project the bottom of the garden onto the ground up to the sill.
- const lawn=new T.PlaneGeometry(3.15,18,48,96)
- lawn.rotateX(-Math.PI/2);lawn.translate(4.825,-.025,0)
- {
-  const {position:p,uv}=lawn.attributes
-  for(let i=0;i<p.count;i++){
-   const r=6.4/p.getX(i)
-   uv.setXY(i,.5+p.getZ(i)*r/18,(1.9-1.5*(r-1)-.025*r)/10.1)
+  box(glass,CW,1.72,side*1.30,.009,3.22,.81,false)
+  box(glass,CW,3.04,side*.435,.009,.60,.85,false)
+  box(trim,CW,.65,side*1.30,.065,.045,.82)
+  const leaf=new T.Group();S.add(leaf);leaves.push(leaf)
+  leaf.position.set(CW+.018,0,side*.851)
+  function bar(m,x,y,z,w,h,d){
+   const o=box(m,x,y,-side*z,w,h,d,m!==glass);leaf.add(o);return o
   }
+  bar(glass,0,1.405,.425,.009,2.55,.815)
+  for(const z of [.017,.831])bar(trim,0,1.405,z,.064,2.58,.034)
+  for(const y of [.14,.65,2.67])bar(trim,0,y,.425,.068,.044,.85)
+  for(const y of [.36,1.38,2.45])bar(brass,-.037,y,.023,.016,.115,.027)
+  bar(brass,-.038,1.08,.83,.012,.15,.026)
+  bar(brass,-.066,1.08,.83,.05,.02,.02)
+  const pivot=new T.Group();leaf.add(pivot);pivot.position.set(-.092,1.08,-side*.83)
+  pivot.add(box(brass,0,0,side*.06,.024,.021,.14));handles.push(pivot)
  }
- S.add(new T.Mesh(lawn,new T.MeshBasicMaterial({map:garden})))
- // the garden photo gets feathered edges and sits in front of a soft sky gradient, so a rake
- // angle never catches a hard rectangle of backdrop or a bare void
- const gardenSoft=(()=>{
-  const c=document.createElement('canvas');c.width=1536;c.height=864;const g=c.getContext('2d')
-  g.drawImage(garden.image,0,0,1536,864)
-  g.globalCompositeOperation='destination-in'
-  const lg=g.createLinearGradient(0,0,1536,0)
-  lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.26,'rgba(0,0,0,1)')
-  lg.addColorStop(.74,'rgba(0,0,0,1)');lg.addColorStop(1,'rgba(0,0,0,0)')
-  g.fillStyle=lg;g.fillRect(0,0,1536,864)
-  const vg=g.createLinearGradient(0,0,0,864)
-  vg.addColorStop(0,'rgba(0,0,0,.35)');vg.addColorStop(.14,'rgba(0,0,0,1)')
-  vg.addColorStop(.9,'rgba(0,0,0,1)');vg.addColorStop(1,'rgba(0,0,0,.75)')
-  g.fillStyle=vg;g.fillRect(0,0,1536,864)
-  g.globalCompositeOperation='source-over'
-  const t=new T.Texture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t
- })()
- const skyCanvas=document.createElement('canvas');skyCanvas.width=8;skyCanvas.height=256
- {const g=skyCanvas.getContext('2d');const gr=g.createLinearGradient(0,0,0,256)
-  gr.addColorStop(0,'#c9d7de');gr.addColorStop(.42,'#b9c6a9');gr.addColorStop(1,'#7f8d6a')
-  g.fillStyle=gr;g.fillRect(0,0,8,256)}
- const skyTex=new T.Texture(skyCanvas);skyTex.colorSpace=T.SRGBColorSpace;skyTex.needsUpdate=true
- S.background=skyTex
- const back=new T.Mesh(new T.PlaneGeometry(18,10.1),new T.MeshBasicMaterial({map:gardenSoft,transparent:true,depthWrite:false,color:0xf6f2e6,opacity:.97}))
- back.position.set(6.4,3.15,0);back.rotation.y=-Math.PI/2;S.add(back)
-
+ const target=box(new T.MeshBasicMaterial({visible:false}),CW,1.405,0,.03,2.58,1.69,false)
+ let goal=0,opening=0
+ function swing(dt){
+  if(opening===goal)return false
+  const step=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(dt,.24)/1.15
+  opening+=Math.sign(goal-opening)*Math.min(step,Math.abs(goal-opening))
+  const u=Math.max(0,(opening-.12)/.88),f=u*u*(3-2*u)
+  leaves.forEach((leaf,i)=>{
+   leaf.rotation.y=(i?-1:1)*1.38*f
+   handles[i].rotation.x=(i?1:-1)*.76*Math.min(1,opening/.12)
+  })
+  renderer.shadowMap.needsUpdate=true
+  return true
+ }
+ garden.wrapS=T.RepeatWrapping;garden.offset.x=-.24
+ const back=new T.Mesh(new T.SphereGeometry(21,128,96),new T.MeshBasicMaterial({map:garden,side:T.BackSide,toneMapped:false}))
+ back.scale.z=-1;back.position.set(2.4,1.58,0);S.add(back)
  const contactMat=new T.MeshBasicMaterial({color:0x120a05,transparent:true,opacity:.36})
  let seed=7
  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff}
@@ -723,17 +717,18 @@ export async function build(host,report=()=>{},paint=async()=>{}){
  resize();addEventListener('resize',resize);host.append(renderer.domElement)
  const ray=new T.Raycaster()
  if(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))window.__study={cam,groups,plates:plateMeshes,scene:S,renderer,glass,back,T}
+ const atmosphere=nature({S,sun,renderer,sky:back,glass,garden,bounce,sideFill,winFill,lampSpot})
  renderer.shadowMap.needsUpdate=true
- return {canvas:renderer.domElement,books:groups,plates:plateMeshes,
+ return {toggle(){goal=1-goal;dirty=true;return !!goal},canvas:renderer.domElement,books:groups,plates:plateMeshes,
  render(p,selected,dt,force){
-  let moved=false
+  let moved=swing(dt)
   groups.forEach((o)=>{
    const rest=o.userData.rest,rot=o.userData.rot,push=selected===o.userData.id?.14:0
    const tx=rest.x+push*Math.sin(rot),tz=rest.z+push*Math.cos(rot)
    const gx=tx-o.position.x,gz=tz-o.position.z
    if(Math.abs(gx)>.0001||Math.abs(gz)>.0001){moved=true;o.position.x+=gx*Math.min(1,dt*10);o.position.z+=gz*Math.min(1,dt*10)}
   })
-  if(!force&&!dirty&&!moved)return false
+  if(!atmosphere(dt,p,opening,force||dirty||moved))return false
   cam.position.set(p.x,p.y,p.z);cam.rotation.set(p.pitch,p.yaw,0,'YXZ');renderer.render(S,cam);dirty=false;return true},
  project(x,y,z){let v=new T.Vector3(x,y,z).project(cam);return v.z>1||v.z<0?null:[(1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2]},
  hit(x,y){
@@ -742,6 +737,7 @@ export async function build(host,report=()=>{},paint=async()=>{}){
   if(r)return {t:'book',i:r.object.parent.userData.id}
   let q=ray.intersectObjects(plateMeshes,true)[0]
   if(q)return {t:'plate',theme:q.object.userData.plate}
+  if(ray.intersectObjects([target,...leaves],true).length)return {t:'window'}
   return ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3())
  }
  }

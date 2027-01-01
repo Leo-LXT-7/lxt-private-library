@@ -11,7 +11,7 @@
 #enter[hidden]{display:none}
 @media(max-width:760px){#arrival{height:43px}}
 @media(prefers-reduced-motion:reduce){#track i{transition:none}#track i:after{animation:none}}
-</style></head>
+</style><link rel="stylesheet" href="window.css"></head>
 <body>
 <div id="room"></div>
 <div id="landing">
@@ -20,7 +20,7 @@
 <p id="study-lead">这里收藏着一些塑造我思想的书。<br>如果你恰好有空，不妨坐一会儿。</p>
 <button id="enter" class="primary"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V4h11v17M6 4l8-2v20l-8-1m5-10v2"/></svg><span id="enter-label">推门而入</span></button>
 <div id="arrival" hidden><div><span id="stage" role="status"></span><span id="percent"></span></div><div id="track" role="progressbar" aria-labelledby="stage" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div></div>
-<button id="about" style="display:block;margin-top:20px;color:#e1c9a4;font-size:13px;letter-spacing:.1em">关于书房</button><p id="creditText" hidden>窗外庭院照片 <a href="https://commons.wikimedia.org/wiki/File:A_garden_path_and_lawn_Gibberd_Garden_Essex_England.JPG" target="_blank" rel="noopener">Acabashi</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>；油画与水墨为公有领域作品</p></section></div>
+<button id="about" style="display:block;margin-top:20px;color:#e1c9a4;font-size:13px;letter-spacing:.1em">关于书房</button><p id="creditText" hidden><a href="credits.txt" target="_blank" rel="noopener">Poly Haven · Field recordings</a>；油画与水墨为公有领域作品</p></section></div>
 <header><button id="home" aria-label="返回个人主页" title="返回个人主页"><strong>LXT</strong><span>DIGITAL SPACE</span></button>
 <div class="tools"><button id="reentry" class="round" aria-label="回到入口" title="回到入口" hidden><svg viewBox="0 0 24 24"><path d="M21 12H4M11 5l-7 7 7 7"/></svg></button>
 <button id="lang" class="round" aria-label="切换语言" title="Switch language">EN</button>
@@ -28,9 +28,9 @@
 <button id="full" class="round" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
 <div id="hud" hidden>
 <div id="markers"></div><div id="stick"><span></span></div>
-<div id="dock"><button id="sit">入座</button></div></div>
+<div id="dock"><button id="vista"></button><button id="views"></button><button id="sit">入座</button></div></div>
 <button id="guide" class="lower" aria-label="操作指南" title="操作指南">?</button>
-<dialog id="modal"><button class="round" id="close" aria-label="关闭">×</button><div id="page"></div></dialog>
+<dialog id="climate"></dialog><dialog id="modal"><button class="round" id="close" aria-label="关闭">×</button><div id="page"></div></dialog>
 <div id="status" role="status"></div>
-<script type="module" src="app.js?v=french1"></script></body></html>
+<script type="module" src="app.js?v=casement7"></script></body></html>
 

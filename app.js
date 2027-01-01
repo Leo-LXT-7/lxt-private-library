@@ -1,3 +1,4 @@
+import {panel as windowPanel,sound,configure} from './environment.js'
 import {books,themes} from './library.js'
 import {file as jfile,ratio as jratio,source as jsource,label as jlabel} from './jackets.js?v=ed1'
 const el=id=>document.getElementById(id),on=(id,f)=>el(id).onclick=f
@@ -7,6 +8,22 @@ const L=pick(new URLSearchParams(location.search).get('lang'))||pick(saved)||(/^
 try{localStorage.setItem('lxt-books-lang',L)}catch{}
 const ZH=L==='zh'
 document.documentElement.lang=ZH?'zh-CN':'en'
+configure(ZH)
+el('views').textContent=ZH?'窗景':'Views'
+on('views',()=>{reset();windowPanel.showModal()})
+let opened=false
+function atWindow(){return p.x>2.38&&Math.abs(p.z)<.82&&Math.sin(p.yaw)<-.82}
+function windowLabel(){
+ const label=atWindow()?(opened?(ZH?'关窗':'Close'):(ZH?'推开窗':'Open')):(ZH?'到窗边':'Window')
+ if(el('vista').textContent!==label)el('vista').textContent=label
+}
+function toggleWindow(){opened=scene.toggle();sound.click(opened);windowLabel()}
+on('vista',()=>{
+ if(!active||anim)return
+ if(atWindow())return toggleWindow()
+ walkingPoint=null;shelfView=null;seated=false;el('sit').textContent=T.sit
+ go({x:2.44,y:1.6,z:0,yaw:-Math.PI/2,pitch:.025},windowLabel,true)
+})
 const HOME=ZH?'https://lxt-digital-space.pages.dev/zh/':'https://lxt-digital-space.pages.dev/'
 const T=ZH?{
  kicker:'THE PRIVATE STUDY',title:'私人书房',
@@ -268,6 +285,7 @@ const shelfPin=document.createElement('button')
 shelfPin.className='pin';shelfPin.textContent=T.shelf;shelfPin.onclick=approach
 el('markers').append(shelfPin)
 function markers(){
+ windowLabel()
  const s=nearest(),pt=scene.project(s.x,2.545,s.z+(s.rot===0?.42:-.42))
  shelfPin.hidden=!!walkingPoint||!!anim||modal.open||Math.hypot(p.x-s.x,p.z-s.z)<1.9||!pt||pt[1]<84||pt[1]>innerHeight-84||pt[0]<12||pt[0]>innerWidth-12
  if(!shelfPin.hidden){const half=Math.max(56,shelfPin.offsetWidth/2+10);shelfPin.style.left=clamp(pt[0],half,innerWidth-half)+'px';shelfPin.style.top=pt[1]+'px'}
@@ -282,7 +300,7 @@ function frame(now){
  for(let k in p)p[k]=a.from[k]*(1-f)+a.to[k]*f
  el('room').style.opacity=a.fade?Math.abs(t*2-1):1;dirty=true
  if(t>=1){anim=null;a.cb?.()}
- }else if(!modal.open){
+ }else if(!modal.open&&!windowPanel.open){
  let u=(keys.KeyD||0)-(keys.KeyA||0)+joy[0],v=(keys.KeyW||0)-(keys.KeyS||0)-joy[1],l=Math.max(1,Math.hypot(u,v))
  let speed=dt*1.65/l,sy=Math.sin(p.yaw),cy=Math.cos(p.yaw)
  if(u||v){if(seated)sit(false);else slide((cy*u-sy*v)*speed,(-sy*u-cy*v)*speed)}
@@ -302,6 +320,7 @@ function bind(c){
  c.onpointercancel=()=>drag=null
  c.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let tap=!drag.changed;drag=null;if(!tap||anim)return
  let h=scene.hit(e.clientX,e.clientY)
+ if(h?.t==='window'){toggleWindow();return}
  if(h&&h.t==='book'){select(h.i);return}
  if(h&&h.t==='plate'){view(h.theme);return}
  if(seated||!h||h.t)return
@@ -319,7 +338,7 @@ stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);moveStick(e)}
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))moveStick(e)}
 function reset(){keys={};joy=[0,0];stick.firstChild.style.transform='';drag=null}
 stick.onlostpointercapture=reset;window.onblur=reset
-function home(){walkingPoint=null;shelfView=null;active=false;anim=null;reset();el('landing').hidden=false;el('guide').hidden=false;el('hud').hidden=true;el('room').style.opacity=1;el('reentry').hidden=true;focus=-1;seated=false;el('sit').textContent=T.sit}
+function home(){sound.stop();windowPanel.close();walkingPoint=null;shelfView=null;active=false;anim=null;reset();el('landing').hidden=false;el('guide').hidden=false;el('hud').hidden=true;el('room').style.opacity=1;el('reentry').hidden=true;focus=-1;seated=false;el('sit').textContent=T.sit}
 const stages=ZH?['正在开启书房','正在加载室内陈设','正在布置书房','正在整理藏书','正在渲染光影','书房已就绪']:['Opening the study','Loading furnishings','Preparing the room','Shelving the books','Rendering light and shadow','Welcome in']
 const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
 function progress(n,step){
@@ -331,14 +350,14 @@ function progress(n,step){
 }
 on('enter',async()=>{
  if(loading)return
- loading=true
+ sound.start();loading=true
  const b=el('enter'),panel=el('arrival')
  try{
  if(!scene){
   b.hidden=true;panel.hidden=false;progress(0,0)
-  const m=await import('./scene.js?v=french1')
+  const m=await import('./scene.js?v=casement7')
   plates=m.plates;progress(10,1);await paint()
-  scene=await m.build(el('room'),progress,paint)
+  opened=false;scene=await m.build(el('room'),progress,paint)
   progress(94,4);await paint()
   scene.render(start,-1,0,true);bind(scene.canvas)
   progress(100,5);await paint()
@@ -348,9 +367,10 @@ on('enter',async()=>{
  finally{loading=false;panel.hidden=true;b.hidden=false}
 })
 window.onkeydown=e=>{
- if(!active||modal.open||anim||e.altKey||e.metaKey||e.ctrlKey)return
+ if(!active||windowPanel.open||modal.open||anim||e.altKey||e.metaKey||e.ctrlKey)return
  keys[e.code]=1;if(e.repeat)return
  if(e.code==='Escape')home()
+ if(e.code==='KeyF')toggleWindow()
  if(e.code==='KeyE'){const s=nearest();if(Math.hypot(p.x-s.x,p.z-s.z)<2.2)catalog();else view(s.theme)}
  if(e.code==='Space'){e.preventDefault();sit(!seated)}
 }
