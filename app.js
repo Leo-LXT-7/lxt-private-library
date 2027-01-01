@@ -30,7 +30,7 @@ const T=ZH?{
  guideTitle:'操作指南',
  guide:['拖动画面环顾四周。点击地面向前走，手机也可以拖动左下角摇杆。','电脑使用 W A S D 移动，方向键转头。按 E 靠近书架或打开藏书，按空格入座或起身。','点击书架上的封面选书，点击黄铜铭牌走近那个书架。也可从藏书目录选书。按 Esc 关闭阅读或返回入口。'],
  fullFail:'当前浏览器未允许全屏',glLost:'图形资源已释放，可先从藏书目录阅读。',
- webgl:'图形场景未就绪',webglBody:'请使用支持 WebGL 的浏览器重新进入。你也可以直接打开藏书目录。',
+ webgl:'图形场景未就绪',webglBody:'请检查网络连接和浏览器的 WebGL 支持，关闭此窗口后重试。也可以直接打开藏书目录。',
  raw:'查看正文来源',theme:'书架'
 }:{
  kicker:'THE PRIVATE STUDY',title:'The Private Study',
@@ -53,7 +53,7 @@ const T=ZH?{
  guideTitle:'Controls',
  guide:['Drag to look around. Click the floor to walk forward; on a phone, drag the joystick in the bottom-left corner.','On a desktop, use W A S D to move and the arrow keys to look. Press E to approach a shelf or open the collection, and Space to sit down or stand up.','Click a cover on the shelf to pick a book; click a brass plaque to walk to that shelf. Or open All books. Press Esc to close the reader or return to the entrance.'],
  fullFail:'Fullscreen is not available in this browser',glLost:'Graphics released — you can still read from All books.',
- webgl:'The 3D room is not available',webglBody:'Try a browser with WebGL, or open the collection directly.',
+ webgl:'The 3D room is not available',webglBody:'Check your connection and WebGL support, then close this window to retry. You can also open the collection directly.',
  raw:'View the text source',theme:'Shelf'
 }
 const volumes=[
@@ -320,13 +320,32 @@ stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))moveStick(e)}
 function reset(){keys={};joy=[0,0];stick.firstChild.style.transform='';drag=null}
 stick.onlostpointercapture=reset;window.onblur=reset
 function home(){walkingPoint=null;shelfView=null;active=false;anim=null;reset();el('landing').hidden=false;el('guide').hidden=false;el('hud').hidden=true;el('room').style.opacity=1;el('reentry').hidden=true;focus=-1;seated=false;el('sit').textContent=T.sit}
+const stages=ZH?['正在开启书房','正在加载室内陈设','正在布置书房','正在整理藏书','正在渲染光影','书房已就绪']:['Opening the study','Loading furnishings','Preparing the room','Shelving the books','Rendering light and shadow','Welcome in']
+const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+function progress(n,step){
+ const stage=el('stage')
+ if(stage.textContent!==stages[step])stage.textContent=stages[step]
+ el('percent').textContent=n+'%'
+ el('track').setAttribute('aria-valuenow',n)
+ el('fill').style.width=n+'%'
+}
 on('enter',async()=>{
- if(loading)return;loading=true;let b=el('enter'),label=b.innerHTML;b.textContent=T.entering
+ if(loading)return
+ loading=true
+ const b=el('enter'),panel=el('arrival')
  try{
- if(!scene){const m=await import('./scene.js?v=indigo1');plates=m.plates;scene=await m.build(el('room'));bind(scene.canvas)}
+ if(!scene){
+  b.hidden=true;panel.hidden=false;progress(0,0)
+  const m=await import('./scene.js?v=arrival1')
+  plates=m.plates;progress(10,1);await paint()
+  scene=await m.build(el('room'),progress,paint)
+  progress(94,4);await paint()
+  scene.render(start,-1,0,true);bind(scene.canvas)
+  progress(100,5);await paint()
+ }
  active=true;p={...start};dirty=true;el('landing').hidden=true;el('hud').hidden=false;el('reentry').hidden=false;b.blur();frame(performance.now())
- }catch(err){console.error(err);home();show('<h2>'+T.webgl+'</h2><p>'+T.webglBody+'</p><button id="fallback" class="primary">'+T.catalog+'</button>','fallback');on('fallback',catalog)}
- finally{loading=false;b.innerHTML=label}
+ }catch(err){scene?.canvas.remove();scene=null;console.error(err);home();show('<h2>'+T.webgl+'</h2><p>'+T.webglBody+'</p><button id="fallback" class="primary">'+T.catalog+'</button>','fallback');on('fallback',catalog)}
+ finally{loading=false;panel.hidden=true;b.hidden=false}
 })
 window.onkeydown=e=>{
  if(!active||modal.open||anim||e.altKey||e.metaKey||e.ctrlKey)return

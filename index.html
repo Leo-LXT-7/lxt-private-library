@@ -1,4 +1,17 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>私人书房 · LXT Digital Space</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23130e08'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='17' fill='%23f6e8cb' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>私人书房 · LXT Digital Space</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23130e08'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='17' fill='%23f6e8cb' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"><link rel="modulepreload" href="./three.js" fetchpriority="low">
+<style>
+#arrival{width:min(312px,80vw);height:54px;color:#fff2d7;text-shadow:0 1px 5px #1c0c00;font:15px Georgia,serif;letter-spacing:.09em}
+#arrival:not([hidden]){display:flex;flex-direction:column;justify-content:center;gap:13px}
+#arrival>div:first-child{display:flex;justify-content:space-between;align-items:center}
+#percent{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#track{height:4px;border-radius:4px;background:#fff0ce42;box-shadow:0 0 0 1px #23130970;overflow:hidden}
+#track i{display:block;height:100%;background:linear-gradient(90deg,#c8964d,#fff1c8);position:relative;transition:width .23s ease-out}
+#track i:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,#fff9,transparent);animation:lit 1.7s infinite}
+@keyframes lit{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#enter[hidden]{display:none}
+@media(max-width:760px){#arrival{height:43px}}
+@media(prefers-reduced-motion:reduce){#track i{transition:none}#track i:after{animation:none}}
+</style></head>
 <body>
 <div id="room"></div>
 <div id="landing">
@@ -6,6 +19,7 @@
 <h1 id="study-title">私人书房</h1>
 <p id="study-lead">这里收藏着一些塑造我思想的书。<br>如果你恰好有空，不妨坐一会儿。</p>
 <button id="enter" class="primary"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V4h11v17M6 4l8-2v20l-8-1m5-10v2"/></svg><span id="enter-label">推门而入</span></button>
+<div id="arrival" hidden><div><span id="stage" role="status"></span><span id="percent"></span></div><div id="track" role="progressbar" aria-labelledby="stage" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div></div>
 <button id="about" style="display:block;margin-top:20px;color:#e1c9a4;font-size:13px;letter-spacing:.1em">关于书房</button><p id="creditText" hidden>窗外庭院照片 <a href="https://commons.wikimedia.org/wiki/File:A_garden_path_and_lawn_Gibberd_Garden_Essex_England.JPG" target="_blank" rel="noopener">Acabashi</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>；油画与水墨为公有领域作品</p></section></div>
 <header><button id="home" aria-label="返回个人主页" title="返回个人主页"><strong>LXT</strong><span>DIGITAL SPACE</span></button>
 <div class="tools"><button id="reentry" class="round" aria-label="回到入口" title="回到入口" hidden><svg viewBox="0 0 24 24"><path d="M21 12H4M11 5l-7 7 7 7"/></svg></button>
@@ -18,5 +32,5 @@
 <button id="guide" class="lower" aria-label="操作指南" title="操作指南">?</button>
 <dialog id="modal"><button class="round" id="close" aria-label="关闭">×</button><div id="page"></div></dialog>
 <div id="status" role="status"></div>
-<script type="module" src="app.js?v=indigo1"></script></body></html>
+<script type="module" src="app.js?v=arrival1"></script></body></html>
 

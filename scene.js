@@ -20,7 +20,7 @@ const ROOM={w:7,d:6.2,h:3.78}
 const WIN={z:1.75,y0:.78,y1:3.38}
 const DESK={x:.98,z:-.37}
 
-export async function build(host){
+export async function build(host,report=()=>{},paint=async()=>{}){
  const low=matchMedia('(max-width:760px)').matches||(navigator.hardwareConcurrency||8)<=4
  const renderer=new T.WebGLRenderer({antialias:!low,powerPreference:'high-performance'})
  renderer.outputColorSpace=T.SRGBColorSpace
@@ -31,16 +31,24 @@ export async function build(host){
  renderer.shadowMap.autoUpdate=false
  const S=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.025,40),loader=new T.TextureLoader()
  S.background=new T.Color(0x0c0805)
- const [atlas,garden,scroll,oilTex]=await Promise.all(['atlas.webp','assets/garden.webp','assets/scroll.webp','assets/art.webp'].map(x=>loader.loadAsync(x)))
+ // Weighted milestones: modules 10%, room assets 40%, geometry 10%, books 32%, first render 8%.
+ const setName=new URLSearchParams(location.search).get('drape')==='linen'?'linen':'velvet'
+ const drapeSet=setName
+ let done=0
+ const files=['atlas.webp','assets/garden.webp','assets/scroll.webp','assets/art.webp',...['diff','nor','rough'].map(x=>'assets/drape-'+setName+'-'+x+'.webp'),'assets/portrait-main.webp','assets/life-guitar.webp']
+ const jobs=files.map((url,i)=>loader.loadAsync(url).catch(e=>{if(i<7)throw e;return null}))
+ jobs.push(loadGLB(T,'assets/porcelain-vase.glb').catch(()=>null))
+ let resources
+ try{
+  resources=await Promise.all(jobs.map(async job=>{const value=await job;if(done>=0)report(10+4*++done,1);return value}))
+ }catch(e){done=-1;renderer.dispose();throw e}
+ const [atlas,garden,scroll,oilTex,dDiff,dNor,dRough,portrait,guitar,vaseModel]=resources
  for(const t of [atlas,garden,scroll,oilTex]){t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}
- // ---- V4.1 soft furnishings: CC0 drapery PBR set + Smithsonian porcelain scan
- const drapeSet=(new URLSearchParams(location.search).get('drape')||'velvet')==='linen'?'linen':'velvet'
- const [dDiff,dNor,dRough]=await Promise.all(['diff','nor','rough'].map(x=>loader.loadAsync('assets/drape-'+drapeSet+'-'+x+'.webp')))
+ report(50,2)
+ const covers=LIB.map(async b=>{try{const r=await fetch(coverSrc(b.id));return await createImageBitmap(await r.blob())}catch{return null}})
+ await paint()
  dDiff.colorSpace=T.SRGBColorSpace
  for(const t of [dDiff,dNor,dRough]){t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())}
- let vaseModel=null
- try{vaseModel=await loadGLB(T,'assets/porcelain-vase.glb')}catch(e){console.warn('Porcelain scan unavailable',e)}
-
  // ---- environment capture: a small warm interior with a bright window on one side
  const env=(()=>{
   const c=document.createElement('canvas');c.width=512;c.height=256
@@ -426,7 +434,7 @@ export async function build(host){
   o.rotation.set(-Math.PI/2,yaw,0,'YXZ');o.position.set(x,topY+.0006,z);S.add(o)
  }
  async function photo(name,x,z,w,yaw,large){
-  const t=await loader.loadAsync('assets/'+name+'.webp')
+  const t=name==='portrait-main'?portrait:guitar;if(!t)return
   t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
   const h=w*t.image.height/t.image.width,W=w+.064,H=h+.064
   const g=new T.Group(),tilt=.145
@@ -655,14 +663,13 @@ export async function build(host){
   m.userData={plate:s.t}
   S.add(m);plateMeshes.push(m)
  }
- async function displayBook(b){
-  let bmp=null
-  try{const r=await fetch(coverSrc(b.id));bmp=await createImageBitmap(await r.blob())}catch{}
+ async function displayBook(b,i){
+  const bmp=await covers[i]
   const ratio=bmp?bmp.width/bmp.height:2/3
   const c=document.createElement('canvas')
   c.height=720;c.width=Math.round(720*ratio)
   const ctx=c.getContext('2d')
-  if(bmp)ctx.drawImage(bmp,0,0,c.width,c.height)
+  if(bmp){ctx.drawImage(bmp,0,0,c.width,c.height);bmp.close()}
   else{
    ctx.fillStyle=b.c;ctx.fillRect(0,0,c.width,c.height)
    ctx.fillStyle='#f0e6d2';ctx.font='400 64px "Songti SC",SimSun,serif';ctx.textAlign='center'
@@ -690,7 +697,9 @@ export async function build(host){
   add(new T.MeshBasicMaterial({color:0x1b120a}),0,-height/2+.004,depth/2+.002,width+.004,.008,.006)
   S.add(g);groups.push(g)
  }
- await Promise.all(LIB.map(displayBook))
+ report(60,3);await paint()
+ let count=0
+ await Promise.all(LIB.map(async(b,i)=>{await displayBook(b,i);report(60+Math.floor(32*++count/LIB.length),3)}))
 
  function resize(){
   renderer.setSize(innerWidth,innerHeight)
