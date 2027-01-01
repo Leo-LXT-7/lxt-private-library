@@ -35,103 +35,68 @@ export function furnish({T,S,box,rod,oval,std,brass,trim,walnut,ebony,turn,deskS
  }
  const DV=drape||{}
  const velvet=new T.MeshPhysicalMaterial({
-  color:0xffffff,map:tintMap(DV.diff,DV.tint||0x535744),vertexColors:true,
-  normalMap:DV.nor||null,normalScale:new T.Vector2(DV.norm||1.1,DV.norm||1.1),
+  side:T.DoubleSide,color:0x203545,map:tintMap(DV.diff,0xdcdcdc),vertexColors:true,
+  normalMap:DV.nor||null,normalScale:new T.Vector2(.38,.38),
   roughnessMap:DV.rough||null,roughness:1,metalness:0,
-  sheen:DV.sheen??1,sheenColor:new T.Color(DV.sheenColor||0xa9ad96),sheenRoughness:DV.sheenRough??.55,
+  sheen:.46,sheenColor:new T.Color(0x8099ad),sheenRoughness:.7,
   envMapIntensity:.9
  })
  if(velvet.map)velvet.map.needsUpdate=true
  if(velvet.normalMap){velvet.normalMap.wrapS=velvet.normalMap.wrapT=T.RepeatWrapping;velvet.normalMap.repeat.copy(velvet.map?velvet.map.repeat:new T.Vector2(1,1))}
  if(velvet.roughnessMap){velvet.roughnessMap.wrapS=velvet.roughnessMap.wrapT=T.RepeatWrapping;velvet.roughnessMap.repeat.copy(velvet.map?velvet.map.repeat:new T.Vector2(1,1))}
- const lining=new T.MeshStandardMaterial({map:tintMap(DV.diff,0xd8cbae),normalMap:DV.nor||null,normalScale:new T.Vector2(.5,.5),roughness:.92,metalness:0,envMapIntensity:.45,side:T.DoubleSide})
- if(lining.normalMap){lining.normalMap.wrapS=lining.normalMap.wrapT=T.RepeatWrapping;lining.normalMap.repeat.set(2.4,4.6)}
- const rimMat=new T.MeshPhysicalMaterial({color:0x8f947e,roughness:.85,metalness:0,sheen:.6,sheenColor:new T.Color(0xa9ad96),envMapIntensity:.6})
- const rodX=2.886,rodY=3.415,zEdge=2.115,top=3.352,foot=.018,H=top-foot
- // One panel: u runs from the wall edge inward, v from the rail to the hem.
- const mkS=(side,seed,cfg)=>{
-  const {W,tieV}=cfg
-  return (u,v)=>{
-   const gather=1-.46*exp(-((v-tieV)**2)/(2*.075**2))
-   const proj=(.47+.30*v)*gather
-   const folds=5.6-1.5*v+.30*sin(v*4.1+seed)
-   const lam=proj/folds,kap=W/proj
-   let amp=(lam/PI)*sqrt(Math.max(0,kap-1))
-   amp*=1.10+.22*exp(-((v-tieV)**2)/.02)
-   amp*=.86+.14*sin(u*9.3+v*5.1+seed*3)
-   const th=tau*folds*u+.9*sin(u*6.7+seed*2.1)+.45*sin(v*7.3+seed*1.7)
-   const lobe=Math.pow(.5+.5*cos(th),.72)
-   const x=rodX-.030-amp*lobe-.052*v*v
-   const y=top-v*H+.005*sin(u*4.3+seed)+.004*sin(u*11.7+seed*2)
-   const z=side*(zEdge-proj*u)+side*.014*sin(v*3.1+u*1.9+seed)*v
-   return [x,y,z,lobe]
+ // Continuous folded edge, with the weave running along each hanging pleat.
+ const rodX=2.864,rodY=3.415
+ velvet.name='Drapery'
+ const cord=std(0x9f7945,{roughness:.58,metalness:.31})
+ const voile=std(0xf6ecd8,{side:T.DoubleSide,transparent:true,opacity:.32,depthWrite:false})
+ const V=(...p)=>new T.Vector3(...p)
+ for(const sign of [-1,1]){
+  const phase=sign<0?.7:3.3
+  function cloth(u,v,sheer=false){
+   const gather=exp(-((v-.635)**2)/.093)
+   const span=(1.19+.038*sign-.69*gather+.08*v**5)+(sheer?.245:0)
+   const edge=2.16-.013*v
+   const wave=tau*(5.32*u+.076*sin(10*u+phase)+.044*sin(20*u+v*3)+.15*v*sin(6*u+phase)+.11*v**4)
+   const puff=((1+cos(wave))*.5)**.68
+   const depth=.135+.032*v+.019*sin(8*u+phase)-.081*gather
+   const x=rodX+.009+(sheer?.079:0)-depth*puff-.026*sin(PI*v)-.022*v**10
+   const y=3.39-3.36*v+(.011*cos(wave)+.008*sin(12*u+phase))*v**12
+   return V(x,y,sign*(edge-u*span+.012*sin(16*u+v*4)*v))
+  }
+  for(const thin of [false,true]){
+   const nu=low?78:132,nv=78,geo=new T.PlaneGeometry(1,1,nu,nv)
+   const p=geo.attributes.position,colors=[]
+   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){
+    const u=sign>0?i/nu:1-i/nu,v=j/nv,q=cloth(u,v,thin)
+    p.setXYZ(j*(nu+1)+i,q.x,q.y,q.z)
+    const k=Math.min(1,.27+5.4*(rodX-q.x))*(.78+.22*sin(PI*v))
+    colors.push(k,k,k)
+   }
+   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals()
+   const mesh=new T.Mesh(geo,thin?voile:velvet)
+   mesh.receiveShadow=!thin;S.add(mesh)
+  }
+  for(const u of [.967,.981]){
+   const edge=new T.CatmullRomCurve3(Array.from({length:54},(_,j)=>cloth(u,j/53)))
+   S.add(new T.Mesh(new T.TubeGeometry(edge,70,.0025,6,false),cord))
+  }
+  // Double braided holdback, a turned ferrule and a fan of silk threads.
+  const line=(points,r,mat)=>S.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),48,r,7,false),mat))
+  for(const dy of [0,.026]){
+   const points=Array.from({length:33},(_,j)=>{
+    const a=PI*j/32
+    return V(2.879-.163*sin(a),1.33-.12*sin(a)+dy,sign*(1.899+.299*cos(a)))
+   })
+   line(points,.009,cord)
+  }
+  const z=sign*1.735
+  line([V(2.738,1.245,z),V(2.697,1.20,z),V(2.698,1.105,z)],.007,cord)
+  turn(cord,[[.043,0],[.034,.075],[.017,.149],[.025,.155],[.026,.166],[.017,.171],[.022,.187],[.016,.203],[.006,.207]],2.698,.905,z)
+  for(let i=0;i<8;i++){
+   const hoop=new T.Mesh(new T.TorusGeometry(.033,.004,7,20),brass)
+   hoop.position.copy(cloth(i/7,0));hoop.position.x=rodX;hoop.position.y=rodY;S.add(hoop)
   }
  }
- const panel=(side,seed,cfg)=>{
-  const {nu,nv,tieV}=cfg
-  const S3=mkS(side,seed,cfg)
-  const nx=nu+1,ny=nv+1
-  const pos=new Float32Array(nx*ny*3),bk=new Float32Array(nx*ny*3),nor=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),clr=new Float32Array(nx*ny*3)
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-   const u=i/nu,v=j/nv,k=j*nx+i
-   const p=S3(u,v)
-   pos[k*3]=p[0];pos[k*3+1]=p[1];pos[k*3+2]=p[2]
-   uv[k*2]=u;uv[k*2+1]=1-v
-   const shade=(.70+.30*p[3])*(1-.10*v)
-   clr[k*3]=shade;clr[k*3+1]=shade;clr[k*3+2]=shade
-  }
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-   const u=i/nu,v=j/nv,k=j*nx+i,du=.5/nu,dv=.5/nv
-   const a=S3(Math.max(0,u-du),v),b=S3(Math.min(1,u+du),v)
-   const c=S3(u,Math.max(0,v-dv)),d=S3(u,Math.min(1,v+dv))
-   const tx=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],ty=[d[0]-c[0],d[1]-c[1],d[2]-c[2]]
-   let n0=[tx[1]*ty[2]-tx[2]*ty[1],tx[2]*ty[0]-tx[0]*ty[2],tx[0]*ty[1]-tx[1]*ty[0]]
-   const len=Math.hypot(n0[0],n0[1],n0[2])||1
-   n0[0]/=len;n0[1]/=len;n0[2]/=len
-   nor[k*3]=n0[0];nor[k*3+1]=n0[1];nor[k*3+2]=n0[2]
-   const t=.010+.009*Math.max(0,(v-.82))/.18
-   bk[k*3]=pos[k*3]-n0[0]*t;bk[k*3+1]=pos[k*3+1]-n0[1]*t;bk[k*3+2]=pos[k*3+2]-n0[2]*t
-  }
-  const idx=[],bidx=[]
-  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){
-   const a=j*nx+i,b=a+1,c=a+nx+1,d=a+nx
-   idx.push(a,b,c,a,c,d)
-   bidx.push(a,c,b,a,d,c)
-  }
-  const front=new T.BufferGeometry()
-  front.setAttribute('position',new T.BufferAttribute(pos,3))
-  front.setAttribute('normal',new T.BufferAttribute(nor,3))
-  front.setAttribute('uv',new T.BufferAttribute(uv,2))
-  front.setAttribute('color',new T.BufferAttribute(clr,3))
-  front.setAttribute('color',new T.BufferAttribute(clr,3))
-  front.setIndex(idx)
-  const back=new T.BufferGeometry()
-  const bnorm=new Float32Array(nor.length)
-  for(let i=0;i<nor.length;i++)bnorm[i]=-nor[i]
-  back.setAttribute('position',new T.BufferAttribute(bk,3))
-  back.setAttribute('normal',new T.BufferAttribute(bnorm,3))
-  back.setAttribute('uv',new T.BufferAttribute(uv,2))
-  back.setIndex(bidx)
-  // hem, sides and head: a rim closes the silhouette so the edge never reads as paper
-  const rp=[],ri=[],loop=[]
-  for(let i=0;i<nx;i++)loop.push(i)
-  for(let j=1;j<ny;j++)loop.push(j*nx+nx-1)
-  for(let i=nx-2;i>=0;i--)loop.push((ny-1)*nx+i)
-  for(let j=ny-2;j>=1;j--)loop.push(j*nx)
-  for(let t=0;t<loop.length;t++){
-   const k=loop[t],k2=loop[(t+1)%loop.length],base=rp.length/3
-   rp.push(pos[k*3],pos[k*3+1],pos[k*3+2],pos[k2*3],pos[k2*3+1],pos[k2*3+2])
-   rp.push(bk[k*3],bk[k*3+1],bk[k*3+2],bk[k2*3],bk[k2*3+1],bk[k2*3+2])
-   ri.push(base,base+1,base+2,base+2,base+1,base+3)
-  }
-  const rim=new T.BufferGeometry()
-  rim.setAttribute('position',new T.Float32BufferAttribute(rp,3))
-  rim.setIndex(ri);rim.computeVertexNormals()
-  const mf=new T.Mesh(front,velvet),mb=new T.Mesh(back,lining),mr=new T.Mesh(rim,rimMat)
-  for(const m of [mf,mb,mr]){m.castShadow=true;m.receiveShadow=true;S.add(m)}
- }
- const CFGS={'-1':{W:1.10,tieV:.664,seed:5.3,nu:low?44:76,nv:low?30:46},'1':{W:1.14,tieV:.688,seed:1.7,nu:low?44:76,nv:low?30:46}}
- for(const side of [-1,1])panel(side,CFGS[String(side)].seed,CFGS[String(side)])
  // Rail, brackets, rings and turned finials.
  rod(brass,rodX,rodY,0,.017,4.5).rotation.x=PI/2
  for(const z of [-1.62,-.54,.54,1.62])rod(brass,rodX+.055,rodY-.035,z,.012,.115).rotation.x=PI/2
@@ -141,43 +106,6 @@ export function furnish({T,S,box,rod,oval,std,brass,trim,walnut,ebony,turn,deskS
   finial.rotation.x=z>0?-PI/2:PI/2
   finial.position.set(rodX,rodY,z+(z>0?.098:-.098))
   finial.castShadow=true;S.add(finial)
- }
- {const g=new T.TorusGeometry(.028,.0048,8,24),rings=new T.InstancedMesh(g,brass,16)
-  let i=0
-  for(const side of [-1,1])for(let j=0;j<8;j++)
-   rings.setMatrixAt(i++,new T.Matrix4().makeTranslation(rodX,rodY+.004,side*(1.34+j*.108)))
-  rings.castShadow=true;S.add(rings)}
- // Passementerie: a braid band cinching the gathered waist plus a hanging tassel.
- const braid=velvet.clone();braid.vertexColors=false
- for(const side of [-1,1]){
-  const cfg=CFGS[String(side)],S3=mkS(side,cfg.seed,cfg)
-  const ty=top-cfg.tieV*H
-  const N=30,front=[]
-  for(let i=0;i<=N;i++)front.push(S3(i/N,cfg.tieV))
-  let maxx=-9
-  for(const p of front)maxx=Math.max(maxx,p[0])
-  const path=[]
-  for(const p of front)path.push([p[0]-.013,p[2]])
-  for(let i=N;i>=1;i--)path.push([maxx+.026,front[i][2]])
-  // flat ribbon band: top and bottom rails swept along the closed path
-  const bp=[],bi=[],half=.021
-  for(let k=0;k<path.length;k++){
-   bp.push(path[k][0],ty+half,path[k][1],path[k][0],ty-half,path[k][1])
-  }
-  for(let k=0;k<path.length;k++){
-   const a=k*2,b=((k+1)%path.length)*2
-   bi.push(a,b,b+1,a,b+1,a+1)
-  }
-  const band=new T.BufferGeometry()
-  band.setAttribute('position',new T.Float32BufferAttribute(bp,3))
-  band.setIndex(bi);band.computeVertexNormals()
-  const bm=new T.Mesh(band,braid);bm.castShadow=true;bm.receiveShadow=true;S.add(bm)
-  // a small brass clasp sits at the front of the sash
-  let mi=0
-  for(let i=1;i<front.length;i++)if(front[i][0]<front[mi][0])mi=i
-  const hx=front[mi][0]-.026,hz=front[mi][2]
-  const clasp=new T.Mesh(new T.TorusGeometry(.016,.0038,8,20),brass)
-  clasp.position.set(hx,ty,hz);clasp.rotation.y=PI/2;clasp.castShadow=true;S.add(clasp)
  }
  // Raised bindings and embossed bands batched into one draw.
  const spines=[]
@@ -235,13 +163,13 @@ export function furnish({T,S,box,rod,oval,std,brass,trim,walnut,ebony,turn,deskS
  // Kangxi garniture vase (Freer F1980.194), CC0 photogrammetry from the Smithsonian
  // 3D programme, decimated and re-textured to 2048 px offline. The glaze is rebuilt
  // as a clear-coated physical material so the cobalt sits under a wet-looking surface.
- const vx=1.937,vz=-.432,vy=.844
+ const vx=1.817,vz=-.746,vy=.844
  if(vase){
   const pot=vase.clone()
   pot.rotation.x=-PI/2
   pot.updateMatrixWorld(true)
   const bb=new T.Box3().setFromObject(pot),sz=new T.Vector3();bb.getSize(sz)
-  const k=.242/sz.y
+  const k=.26/sz.y
   pot.scale.setScalar(k)
   pot.updateMatrixWorld(true)
   const bb2=new T.Box3().setFromObject(pot),ctr=new T.Vector3();bb2.getCenter(ctr)
@@ -257,8 +185,51 @@ export function furnish({T,S,box,rod,oval,std,brass,trim,walnut,ebony,turn,deskS
    o.castShadow=true;o.receiveShadow=true
   })
   S.add(pot)
+ // Two woody stems. The petals are individually curved, tapered surfaces.
+ const bark=std(0x422918,{roughness:.87})
+ const twigs=[
+ [[0,-.045,0],[-.015,.052,.003],[-.074,.126,0],[-.093,.193,-.008],[-.151,.267,.004]],
+ [[0,-.045,0],[.014,.042,-.008],[.064,.09,-.022],[.144,.119,-.032]],
+ [[-.074,.126,0],[-.127,.136,.02],[-.179,.166,.035]],
+ [[-.093,.193,-.008],[-.071,.225,.015],[-.049,.24,.02]],
+ [[.064,.09,-.022],[.079,.136,-.014],[.074,.164,-.01]]
+ ]
+ const base=V(vx,vy+.254,vz)
+ for(const [j,line] of twigs.entries()){
+  const curve=new T.CatmullRomCurve3(line.map(p=>V(...p).multiplyScalar(.81).add(base)))
+  const branch=new T.Mesh(new T.TubeGeometry(curve,16,j<2?.0034:.002,7,false),bark)
+  branch.castShadow=true;S.add(branch)
  }
- deskShadow(vx,vz,.128,.132,0)
+ const pos=[],tint=[],idx=[]
+ function bloom(j,scale,spread,lean){
+  const root=V(...twigs[j].at(-1)).multiplyScalar(.81).add(base)
+  const tilt=new T.Euler(.24+.19*j,0,lean)
+  const count=spread<.2?4:9
+  for(let i=0;i<count;i++){
+   const a=i*2.4+j,off=pos.length/3
+   const reach=scale*(.92+.12*sin(i*4+j)),curl=spread*(1-i/count*.82)
+   for(let k=0;k<=12;k++)for(let h=0;h<=6;h++){
+    const t=k/12,w=h/3-1,r=Math.pow(Math.max(0,sin(PI*t)),.52)
+    const width=(.014+.015*t)*r*scale
+    const radial=scale*(.002+.012*r+.065*curl*t*t)-width*.44*w*w
+    const p=V(width*w,.081*reach*t*(1-curl*.45*t)+.003*w*r,radial)
+    p.applyAxisAngle(V(0,1,0),a).applyEuler(tilt).add(root)
+    pos.push(...p.toArray())
+    tint.push(.56+.44*t,.25+.72*Math.sqrt(t),.23+.66*Math.sqrt(t))
+    if(k&&h){const m=off+k*7+h;idx.push(m-8,m-7,m,m-8,m,m-1)}
+   }
+  }
+ }
+ bloom(0,1.17,.76,.32);bloom(1,1.07,.92,-.73);bloom(2,.54,.09,.8);bloom(3,.46,.1,-.45);bloom(4,.67,.27,.15)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+ geo.setIndex(idx);geo.computeVertexNormals()
+ const petals=new T.Mesh(geo,std(0xe0d6bf,{vertexColors:true,side:T.DoubleSide,roughness:.85,emissive:0x211707}))
+ petals.castShadow=true;S.add(petals)
+
+  deskShadow(vx,vz,.19,.18,0)
+ }
 }
 
 
