@@ -17,7 +17,7 @@ const SHELVES=[
 export const plates=SHELVES.map(s=>({theme:s.t,x:s.x,z:s.z,rot:s.rot}))
 
 const ROOM={w:7,d:6.2,h:3.78}
-const WIN={z:1.75,y0:.78,y1:3.38}
+const WIN={z:1.75,y0:.065,y1:3.38}
 const DESK={x:.98,z:-.37}
 
 export async function build(host,report=()=>{},paint=async()=>{}){
@@ -202,15 +202,28 @@ export async function build(host,report=()=>{},paint=async()=>{}){
  for(const y of [WIN.y0,WIN.y1])box(trim,CW,y,0,.10,.10,WIN.z*2)
  box(trim,CW-.004,(WIN.y0+WIN.y1)/2,0,.085,WIN.y1-WIN.y0,.07)
  for(const z of [-.875,.875])box(trim,CW-.004,(WIN.y0+WIN.y1)/2,z,.075,WIN.y1-WIN.y0,.045)
- for(const y of [1.44,2.06,2.72])box(trim,CW-.004,y,0,.075,.045,WIN.z*2)
+ for(const y of [.65,2.72])box(trim,CW-.004,y,0,.075,.045,WIN.z*2)
  const glass=new T.Mesh(new T.PlaneGeometry(WIN.z*2,WIN.y1-WIN.y0),std(0xd8e6e2,{roughness:.04,transparent:true,opacity:.05,envMapIntensity:.22}))
  glass.position.set(HW-.06,(WIN.y0+WIN.y1)/2,0);glass.rotation.y=-Math.PI/2;S.add(glass)
- box(cream,HW-.26,WIN.y0-.03,0,.52,.07,WIN.z*2+.12)
- box(trim,HW-.18,WIN.y0-.17,0,.34,.24,WIN.z*2).rotation.x=0
- for(const z of [-.13,.13]){
-  rod(brass,HW-.12,1.56,z,.009,.10)
-  oval(brass,HW-.12,1.62,z,.017,.017,.017)
+ box(trim,HW-.16,.022,0,.24,.044,WIN.z*2)
+ box(brass,HW-.255,.046,0,.032,.006,WIN.z*2)
+ for(const side of [-1,1]){
+  const z=side*.018
+  box(brass,CW-.052,1.08,z,.012,.15,.026)
+  box(brass,CW-.077,1.08,z,.05,.02,.02)
+  box(brass,CW-.102,1.08,z+side*.06,.024,.021,.14)
  }
+ // Project the bottom of the garden onto the ground up to the sill.
+ const lawn=new T.PlaneGeometry(3.15,18,48,96)
+ lawn.rotateX(-Math.PI/2);lawn.translate(4.825,-.025,0)
+ {
+  const {position:p,uv}=lawn.attributes
+  for(let i=0;i<p.count;i++){
+   const r=6.4/p.getX(i)
+   uv.setXY(i,.5+p.getZ(i)*r/18,(1.9-1.5*(r-1)-.025*r)/10.1)
+  }
+ }
+ S.add(new T.Mesh(lawn,new T.MeshBasicMaterial({map:garden})))
  // the garden photo gets feathered edges and sits in front of a soft sky gradient, so a rake
  // angle never catches a hard rectangle of backdrop or a bare void
  const gardenSoft=(()=>{

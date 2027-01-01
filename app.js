@@ -336,7 +336,7 @@ on('enter',async()=>{
  try{
  if(!scene){
   b.hidden=true;panel.hidden=false;progress(0,0)
-  const m=await import('./scene.js?v=arrival1')
+  const m=await import('./scene.js?v=french1')
   plates=m.plates;progress(10,1);await paint()
   scene=await m.build(el('room'),progress,paint)
   progress(94,4);await paint()
